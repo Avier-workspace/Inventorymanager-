@@ -16,14 +16,14 @@ jobs:
       - name: Arrange flat uploaded files into Tauri folders
         run: |
           mkdir -p dist src-tauri/src src-tauri/capabilities src-tauri/icons
-          [ -f index.html ] && cp index.html dist/index.html
-          [ -f Cargo.toml ] && cp Cargo.toml src-tauri/Cargo.toml
-          [ -f build.rs ] && cp build.rs src-tauri/build.rs
-          [ -f tauri.conf.json ] && cp tauri.conf.json src-tauri/tauri.conf.json
-          [ -f default.json ] && cp default.json src-tauri/capabilities/default.json
-          [ -f icon.png ] && cp icon.png src-tauri/icons/icon.png
-          [ -f lib.rs ] && cp lib.rs src-tauri/src/lib.rs
-          [ -f main.rs ] && cp main.rs src-tauri/src/main.rs
+          [ -f index.html ] && mv index.html dist/index.html
+          [ -f Cargo.toml ] && mv Cargo.toml src-tauri/Cargo.toml
+          [ -f build.rs ] && mv build.rs src-tauri/build.rs
+          [ -f tauri.conf.json ] && mv tauri.conf.json src-tauri/tauri.conf.json
+          [ -f default.json ] && mv default.json src-tauri/capabilities/default.json
+          [ -f icon.png ] && mv icon.png src-tauri/icons/icon.png
+          [ -f lib.rs ] && mv lib.rs src-tauri/src/lib.rs
+          [ -f main.rs ] && mv main.rs src-tauri/src/main.rs
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
