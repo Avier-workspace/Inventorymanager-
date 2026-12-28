@@ -1,0 +1,3225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VyaparStock — Local Multi-Location Inventory (India)</title>
+<meta name="theme-color" content="#0f2942">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VyaparStock">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f2942'/%3E%3Cpath d='M32 14L48 23v18L32 50 16 41V23z' fill='none' stroke='%232dd4bf' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M16 23l16 9 16-9M32 32v18' fill='none' stroke='%232dd4bf' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-soft: #94a3b8;
+    --primary: #0f2942;
+    --primary-hover: #1a3b5c;
+    --primary-light: #e0ecf7;
+    --accent: #0d9488;
+    --accent-light: #ccfbf1;
+    --success: #059669;
+    --success-bg: #ecfdf5;
+    --warning: #d97706;
+    --warning-bg: #fffbeb;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --info: #2563eb;
+    --info-bg: #eff6ff;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+    --sidebar-w: 240px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Layout */
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--primary);
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 40;
+    transition: transform 0.25s ease;
+  }
+
+  .brand {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #14b8a6, #0d9488);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .nav-list {
+    padding: 12px 10px;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .nav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-btn.active { background: rgba(255,255,255,0.16); color: #fff; font-weight: 600; }
+  .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.9; }
+  .nav-badge {
+    margin-left: auto;
+    background: #ef4444;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .sidebar-footer {
+    padding: 14px 16px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 11.5px;
+    color: #94a3b8;
+  }
+
+  .offline-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #5eead4;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .offline-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #14b8a6;
+  }
+
+  .main {
+    flex: 1;
+    margin-left: var(--sidebar-w);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .menu-toggle {
+    display: none;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .page-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .content {
+    padding: 20px 24px 40px;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+
+  .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #0f766e; }
+  .btn-secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+  .btn-secondary:hover { background: var(--surface-2); }
+  .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+  .btn-danger:hover { background: #fee2e2; }
+  .btn-ghost { background: transparent; color: var(--text-muted); padding: 6px 8px; }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-icon { padding: 6px; width: 30px; height: 30px; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-header {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .card-title { font-size: 14.5px; font-weight: 700; color: var(--text); }
+  .card-body { padding: 18px; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi-value { font-size: 24px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 12px; color: var(--text-muted); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .grid-billing { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+
+  /* Toolbar / Filters */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .search-box svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: var(--text-soft);
+    pointer-events: none;
+  }
+
+  .input, .select, .textarea {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .search-box .input { padding-left: 34px; }
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30,58,95,0.12);
+  }
+
+  .filter-select { width: auto; min-width: 135px; }
+
+  /* Toggle Segmented Control */
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(15,23,42,0.08);
+  }
+
+  /* Tables */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #f8fafc; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-success { background: var(--success-bg); color: var(--success); }
+  .badge-warning { background: var(--warning-bg); color: var(--warning); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); }
+  .badge-info { background: var(--info-bg); color: var(--info); }
+  .badge-neutral { background: #f1f5f9; color: #475569; }
+  .badge-note { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-weight: 500; }
+
+  /* Location Chips inside table */
+  .loc-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .loc-pill {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #f1f5f9;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .loc-pill.zero { color: #94a3b8; background: #f8fafc; }
+
+  /* Form Grid */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.span-2 { grid-column: span 2; }
+  .field.span-3 { grid-column: span 3; }
+  .label { font-size: 12px; font-weight: 600; color: #334155; }
+  .helper { font-size: 11px; color: var(--text-muted); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+    backdrop-filter: blur(2px);
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .modal.modal-sm { max-width: 440px; }
+  .modal.modal-lg { max-width: 820px; }
+
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-size: 16px; font-weight: 700; }
+  .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+  .modal-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: var(--surface-2);
+  }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 200;
+  }
+  .toast {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: slideIn 0.2s ease;
+  }
+  .toast.success { background: #065f46; }
+  .toast.error { background: #991b1b; }
+  @keyframes slideIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* Bar Charts */
+  .bar-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; }
+  .bar-track { height: 9px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+  /* Invoice Preview */
+  .invoice-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 22px;
+    background: #fff;
+    color: #0f172a;
+    font-size: 12.5px;
+  }
+  .inv-head { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid var(--primary); padding-bottom: 12px; margin-bottom: 14px; }
+  .inv-totals { width: 260px; margin-left: auto; margin-top: 12px; }
+  .inv-totals div { display: flex; justify-content: space-between; padding: 3px 0; }
+  .inv-totals .grand { font-size: 15px; font-weight: 700; border-top: 1px solid #0f172a; margin-top: 4px; padding-top: 6px; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 36px 16px; color: var(--text-muted); }
+  .empty p { margin-top: 6px; font-size: 13px; }
+
+  /* View Switching */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Mobile Backdrop */
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.45);
+    z-index: 35;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-billing { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-backdrop.open { display: block; }
+    .main { margin-left: 0; }
+    .menu-toggle { display: inline-flex; }
+    .topbar { padding: 10px 14px; }
+    .content { padding: 14px 12px 36px; }
+    .grid-2, .grid-3, .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+    .field.span-2, .field.span-3 { grid-column: span 1; }
+    .kpi-value { font-size: 20px; }
+    .hide-sm { display: none; }
+  }
+
+
+  /* Upgraded UI/UX polish */
+  .sidebar { background: linear-gradient(180deg, #0f2942 0%, #0b1f33 100%); box-shadow: 2px 0 18px rgba(15,23,42,0.08); }
+  .topbar { background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .kpi-card { position: relative; transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease; }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: #cbd5e1; }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kpi-icon { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .kpi-icon svg { width: 17px; height: 17px; }
+  .card { transition: box-shadow 0.16s ease; }
+  .btn:active { transform: scale(0.97); }
+  .modal-backdrop.open .modal { animation: modalPop 0.18s cubic-bezier(0.16,1,0.3,1); }
+  @keyframes modalPop { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+  /* Onboarding Hero Card for clean start */
+  .hero-empty {
+    background: linear-gradient(135deg, #0f2942 0%, #134e4a 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 26px 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .hero-empty h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .hero-empty p { font-size: 13.5px; color: #cbd5e1; max-width: 540px; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero-btn-light { background: #fff; color: #0f2942; }
+  .hero-btn-light:hover { background: #f1f5f9; }
+  .hero-btn-glass { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+  .hero-btn-glass:hover { background: rgba(255,255,255,0.22); }
+
+  /* Mobile Bottom Navigation (native Android feel) */
+  .bottom-nav {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    z-index: 45;
+    justify-content: space-around;
+    box-shadow: 0 -4px 16px rgba(15,23,42,0.06);
+  }
+  .bnav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 5px 2px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: color 0.15s, background 0.15s;
+  }
+  .bnav-btn svg { width: 20px; height: 20px; }
+  .bnav-btn.active { color: var(--accent); background: #f0fdfa; }
+
+  @media (max-width: 768px) {
+    .bottom-nav { display: flex; }
+    .content { padding-bottom: 84px; }
+    .toast-wrap { bottom: 78px; right: 12px; left: 12px; }
+    .toast { width: 100%; justify-content: center; }
+    .hero-empty { padding: 20px 18px; }
+  }
+
+  @media print {
+    body * { visibility: hidden; }
+    #invoicePrintArea, #invoicePrintArea * { visibility: visible; }
+    #invoicePrintArea { position: fixed; inset: 0; background: #fff; padding: 20px; border: none; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+          <path d="m3.3 7 8.7 5 8.7-5"/>
+          <path d="M12 22V12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">VyaparStock</div>
+        <div class="brand-sub">Retail &amp; Wholesale ERP</div>
+      </div>
+    </div>
+
+    <nav class="nav-list" id="navList">
+      <button class="nav-btn active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-btn" data-view="inventory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+        <span>Inventory</span>
+        <span class="nav-badge" id="navLowBadge" style="display:none">0</span>
+      </button>
+      <button class="nav-btn" data-view="locations">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Locations</span>
+      </button>
+      <button class="nav-btn" data-view="transfers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        <span>Stock Transfers</span>
+      </button>
+      <button class="nav-btn" data-view="billing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+        <span>Billing &amp; Challan</span>
+      </button>
+      <button class="nav-btn" data-view="ledger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span>Stock Ledger</span>
+      </button>
+      <button class="nav-btn" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>Backup &amp; Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="offline-pill"><span class="offline-dot"></span> 100% Local Storage</div>
+      <div id="storageInfo">Auto-saved on this device</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" id="btnQuickStockIn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="hide-sm">Stock In / Out</span>
+        </button>
+        <button class="btn btn-accent btn-sm" id="btnQuickTransfer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/></svg>
+          <span class="hide-sm">Transfer</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="btnQuickAddItem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Add Item</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div id="dashOnboarding"></div>
+        <div class="kpi-grid" id="dashboardKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Stock Value by Location (Cost Basis)</span>
+            </div>
+            <div class="card-body" id="chartLocations"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Top Product Groups by Value</span>
+            </div>
+            <div class="card-body" id="chartCategories"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Low Stock &amp; Notes Attention</span>
+              <button class="btn btn-ghost btn-sm" data-goto="inventory">View All</button>
+            </div>
+            <div class="table-wrap" id="dashAlerts"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Recent Stock Movements</span>
+              <button class="btn btn-ghost btn-sm" data-goto="ledger">View Ledger</button>
+            </div>
+            <div class="table-wrap" id="dashRecentLedger"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INVENTORY -->
+      <section class="view" id="view-inventory">
+        <div class="card">
+          <div class="card-body">
+            <div class="toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" class="input" id="invSearch" placeholder="Search item, SKU, HSN, or inline note...">
+              </div>
+              <select class="select filter-select" id="invCategoryFilter"></select>
+              <select class="select filter-select" id="invLocationFilter"></select>
+              <select class="select filter-select" id="invStatusFilter">
+                <option value="all">All Status</option>
+                <option value="in">In Stock</option>
+                <option value="low">Low Stock</option>
+                <option value="out">Out of Stock</option>
+                <option value="notes">Has Note</option>
+              </select>
+              <div class="segmented" id="invPriceMode">
+                <button class="seg-btn active" data-mode="retail">Retail</button>
+                <button class="seg-btn" data-mode="wholesale">Wholesale</button>
+              </div>
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;" title="Import .xls or .csv">
+                Import .xls
+                <input type="file" id="inputImportXlsToolbar" accept=".xls,.csv,.tsv,.xml" style="display:none;">
+              </label>
+              <button class="btn btn-secondary btn-sm" id="btnExportXls">Export .xls</button>
+              <button class="btn btn-secondary btn-sm" id="btnExportCsv">Export CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item / SKU / HSN</th>
+                    <th>Group</th>
+                    <th id="invPriceColHead">Retail / MRP (GST)</th>
+                    <th>Location Stock</th>
+                    <th style="text-align:right">Total Qty</th>
+                    <th>Status / Note</th>
+                    <th style="text-align:right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOCATIONS -->
+      <section class="view" id="view-locations">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <p style="color:var(--text-muted);font-size:13px;">Manage retail showrooms, wholesale depots, and godowns independently.</p>
+          <button class="btn btn-primary btn-sm" id="btnAddLocation">+ Add Location</button>
+        </div>
+        <div class="grid-3" id="locationsGrid"></div>
+      </section>
+
+      <!-- TRANSFERS -->
+      <section class="view" id="view-transfers">
+        <div class="grid-2" style="grid-template-columns: 1fr 1.6fr; align-items: start;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">New Stock Transfer</span></div>
+            <div class="card-body">
+              <form id="transferForm" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="field">
+                  <label class="label">Select Item</label>
+                  <select class="select" id="trItem" required></select>
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label class="label">From Location</label>
+                    <select class="select" id="trFrom" required></select>
+                  </div>
+                  <div class="field">
+                    <label class="label">To Location</label>
+                    <select class="select" id="trTo" required></select>
+                  </div>
+                </div>
+                <div id="trAvailInfo" class="helper" style="color:var(--primary);font-weight:600;"></div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label class="label">Quantity</label>
+                    <input type="number" class="input num" id="trQty" min="1" step="1" required placeholder="0">
+                  </div>
+                  <div class="field">
+                    <label class="label">Date</label>
+                    <input type="date" class="input" id="trDate" required>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label">Transfer Note / Challan Ref</label>
+                  <input type="text" class="input" id="trNote" placeholder="e.g. Morning showroom replenishment">
+                </div>
+                <button type="submit" class="btn btn-accent">Transfer Stock</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Transfer History</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Item</th>
+                    <th>From → To</th>
+                    <th style="text-align:right">Qty</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody id="transferHistoryTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BILLING & CHALLAN -->
+      <section class="view" id="view-billing">
+        <div class="grid-billing">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Create GST Bill / Challan</span>
+              <div class="segmented" id="billModeToggle">
+                <button type="button" class="seg-btn active" data-mode="retail">Retail (B2C)</button>
+                <button type="button" class="seg-btn" data-mode="wholesale">Wholesale (B2B)</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="form-grid-3" style="margin-bottom:14px;">
+                <div class="field">
+                  <label class="label">Dispatch Location</label>
+                  <select class="select" id="billLocation"></select>
+                </div>
+                <div class="field">
+                  <label class="label">Customer / Party Name</label>
+                  <input type="text" class="input" id="billCustomer" placeholder="Walk-in Customer">
+                </div>
+                <div class="field">
+                  <label class="label">Phone / GSTIN (Optional)</label>
+                  <input type="text" class="input" id="billPartyMeta" placeholder="Phone or GSTIN">
+                </div>
+              </div>
+
+              <div class="toolbar" style="background:var(--surface-2);padding:10px;border-radius:8px;border:1px solid var(--border);">
+                <select class="select" id="billAddItem" style="flex:2;min-width:180px;"></select>
+                <input type="number" class="input num" id="billAddQty" min="1" value="1" style="width:85px;" placeholder="Qty">
+                <button type="button" class="btn btn-primary btn-sm" id="btnBillAddLine">+ Add Line</button>
+              </div>
+
+              <div class="table-wrap" style="margin-top:10px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th style="text-align:right">Rate (₹)</th>
+                      <th style="text-align:right">Qty</th>
+                      <th style="text-align:right">GST</th>
+                      <th style="text-align:right">Amount</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="billCartTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Bill Summary</span></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="form-grid">
+                <div class="field">
+                  <label class="label">Tax Type</label>
+                  <select class="select" id="billTaxType">
+                    <option value="intra">Intra-State (CGST+SGST)</option>
+                    <option value="inter">Inter-State (IGST)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="label">Discount (%)</label>
+                  <input type="number" class="input num" id="billDiscount" min="0" max="50" step="0.5" value="0">
+                </div>
+              </div>
+              <div class="field">
+                <label class="label">Payment Mode</label>
+                <select class="select" id="billPayment">
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI / PhonePe / GPay</option>
+                  <option value="Bank / NEFT">Bank / NEFT</option>
+                  <option value="Credit (Udhar)">Credit (Udhar)</option>
+                </select>
+              </div>
+
+              <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:6px;font-size:13px;" id="billTotalsBox"></div>
+
+              <button type="button" class="btn btn-accent" id="btnCompleteBill" style="width:100%;padding:10px;">Generate Bill &amp; Deduct Stock</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnClearCart" style="width:100%;">Clear Cart</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-header"><span class="card-title">Recent Bills &amp; Challans</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Party</th>
+                  <th>Location</th>
+                  <th>Payment</th>
+                  <th style="text-align:right">Total (₹)</th>
+                  <th style="text-align:right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="billsHistoryTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEDGER -->
+      <section class="view" id="view-ledger">
+        <div class="card">
+          <div class="card-body">
+            <div class="toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" class="input" id="ledgerSearch" placeholder="Search item or reference note...">
+              </div>
+              <select class="select filter-select" id="ledgerTypeFilter">
+                <option value="all">All Types</option>
+                <option value="in">Stock In</option>
+                <option value="out">Sale / Out</option>
+                <option value="transfer">Transfer</option>
+                <option value="adjust">Adjustment</option>
+              </select>
+              <select class="select filter-select" id="ledgerLocFilter"></select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Item</th>
+                    <th>Location</th>
+                    <th style="text-align:right">Qty Change</th>
+                    <th>Reference / Note</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS & BACKUP -->
+      <section class="view" id="view-settings">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Business Profile (For GST Bills)</span></div>
+            <div class="card-body">
+              <form id="businessForm" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="field">
+                  <label class="label">Business / Shop Name</label>
+                  <input type="text" class="input" id="bizName" required>
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label class="label">GSTIN</label>
+                    <input type="text" class="input" id="bizGstin" placeholder="20XXXXX0000X1Z5">
+                  </div>
+                  <div class="field">
+                    <label class="label">Phone Number</label>
+                    <input type="text" class="input" id="bizPhone" placeholder="+91 98765 43210">
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label">Address</label>
+                  <input type="text" class="input" id="bizAddress" placeholder="Main Market, Sahibganj, Jharkhand">
+                </div>
+                <div class="field">
+                  <label class="label">State Code / State</label>
+                  <input type="text" class="input" id="bizState" placeholder="Jharkhand (20)">
+                </div>
+                <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Save Business Profile</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Local Data Backup &amp; Excel/CSV</span></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+              <p style="font-size:13px;color:var(--text-muted);">All inventory, locations, bills, and ledger records are stored strictly inside this browser's local storage. Export regular JSON backups to keep your data safe or move between devices.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button class="btn btn-primary btn-sm" id="btnBackupJson">Download JSON Backup</button>
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                  Restore JSON Backup
+                  <input type="file" id="inputRestoreJson" accept=".json" style="display:none;">
+                </label>
+              </div>
+              <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <label class="btn btn-accent btn-sm" style="cursor:pointer;">
+                  Import .xls / .csv File
+                  <input type="file" id="inputImportCsv" accept=".xls,.csv,.tsv,.xml" style="display:none;">
+                </label>
+                <button class="btn btn-secondary btn-sm" id="btnExportXlsSettings">Export .xls (Excel)</button>
+                <button class="btn btn-secondary btn-sm" id="btnExportCsvSettings">Export CSV</button>
+              </div>
+              <div class="helper">Supports Excel <code>.xls</code> (binary BIFF8, HTML-table, XML 2003) and <code>.csv</code> files completely offline. Columns like <code>Item Name, Quantity, Group, Note</code> are auto-detected with a preview before importing.</div>
+              <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button class="btn btn-danger btn-sm" id="btnClearAll">Erase All Local Data</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Product Groups / Categories</span></div>
+          <div class="card-body">
+            <div style="display:flex;gap:8px;max-width:380px;margin-bottom:14px;">
+              <input type="text" class="input" id="newCatInput" placeholder="Add new group (e.g. Pressure Cooker)">
+              <button class="btn btn-primary btn-sm" id="btnAddCat">Add</button>
+            </div>
+            <div id="catTagsList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL: Add / Edit Item -->
+<div class="modal-backdrop" id="itemModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="itemModalTitle">Add Inventory Item</span>
+      <button class="btn btn-ghost btn-icon" data-close="itemModal">&times;</button>
+    </div>
+    <form id="itemForm">
+      <div class="modal-body">
+        <input type="hidden" id="itemId">
+        <div class="form-grid-3">
+          <div class="field span-2">
+            <label class="label">Item Name *</label>
+            <input type="text" class="input" id="itName" required placeholder="e.g. Hawkins Classic 5L Cooker">
+          </div>
+          <div class="field">
+            <label class="label">Product Group *</label>
+            <select class="select" id="itGroup" required></select>
+          </div>
+          <div class="field">
+            <label class="label">SKU / Code</label>
+            <input type="text" class="input" id="itSku" placeholder="Auto if blank">
+          </div>
+          <div class="field">
+            <label class="label">HSN Code</label>
+            <input type="text" class="input" id="itHsn" placeholder="e.g. 7615">
+          </div>
+          <div class="field">
+            <label class="label">Unit</label>
+            <select class="select" id="itUnit">
+              <option value="pcs">pcs</option>
+              <option value="set">set</option>
+              <option value="box">box</option>
+              <option value="dozen">dozen</option>
+              <option value="kg">kg</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label">Cost Price (₹)</label>
+            <input type="number" class="input num" id="itCost" min="0" step="0.01" value="0">
+          </div>
+          <div class="field">
+            <label class="label">MRP (₹)</label>
+            <input type="number" class="input num" id="itMrp" min="0" step="0.01" value="0">
+          </div>
+          <div class="field">
+            <label class="label">GST Rate (%)</label>
+            <select class="select" id="itGst">
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18" selected>18%</option>
+              <option value="28">28%</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label">Retail Price (₹) *</label>
+            <input type="number" class="input num" id="itRetail" min="0" step="0.01" required value="0">
+          </div>
+          <div class="field">
+            <label class="label">Wholesale Price (₹) *</label>
+            <input type="number" class="input num" id="itWholesale" min="0" step="0.01" required value="0">
+          </div>
+          <div class="field">
+            <label class="label">Wholesale MOQ (Qty)</label>
+            <input type="number" class="input num" id="itMoq" min="1" step="1" value="5">
+          </div>
+          <div class="field">
+            <label class="label">Low Stock Alert Level</label>
+            <input type="number" class="input num" id="itMinStock" min="0" step="1" value="5">
+          </div>
+          <div class="field span-2">
+            <label class="label">Inline Stock Note (optional)</label>
+            <input type="text" class="input" id="itNote" placeholder="e.g. to ask, ×, check colour box, 28 Dec">
+          </div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <div class="label" style="margin-bottom:8px;">Opening / Current Stock by Location</div>
+          <div class="form-grid-3" id="itLocStockFields"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="itemModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Item</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Stock In / Out (Single or All Locations) -->
+<div class="modal-backdrop" id="stockModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="stockModalTitle">Stock In / Out</span>
+      <button class="btn btn-ghost btn-icon" data-close="stockModal">&times;</button>
+    </div>
+    <form id="stockForm">
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="form-grid">
+          <div class="field">
+            <label class="label">Action Type</label>
+            <select class="select" id="stType">
+              <option value="in">Stock In (+ Purchase / Return)</option>
+              <option value="out">Stock Out (- Sale / Dispatch / Damage)</option>
+              <option value="adjust_add">Manual Adjustment (+ Add)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label">Date</label>
+            <input type="date" class="input" id="stDate" required>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">Item</label>
+          <select class="select" id="stItem" required></select>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--surface-2);padding:8px 12px;border-radius:8px;border:1px solid var(--border);">
+          <span class="label">Apply To</span>
+          <div class="segmented" id="stScopeToggle">
+            <button type="button" class="seg-btn active" data-scope="all">All Locations</button>
+            <button type="button" class="seg-btn" data-scope="single">Single Location</button>
+          </div>
+        </div>
+        <div id="stSingleWrap" style="display:none;">
+          <div class="form-grid">
+            <div class="field">
+              <label class="label">Location</label>
+              <select class="select" id="stLoc"></select>
+              <div class="helper" id="stSingleAvail"></div>
+            </div>
+            <div class="field">
+              <label class="label">Quantity</label>
+              <input type="number" class="input num" id="stQty" min="1" step="1" placeholder="0">
+            </div>
+          </div>
+        </div>
+        <div id="stAllWrap">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <input type="number" class="input num" id="stFillAllQty" min="0" step="1" placeholder="Quick fill qty for all locations" style="max-width:240px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnStFillAll">Apply to All</button>
+          </div>
+          <div class="table-wrap" style="border:1px solid var(--border);border-radius:8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Location</th>
+                  <th style="text-align:right">Current Stock</th>
+                  <th style="text-align:right;width:120px;">Qty In / Out</th>
+                </tr>
+              </thead>
+              <tbody id="stAllLocRows"></tbody>
+            </table>
+          </div>
+          <div class="helper" style="margin-top:4px;">Leave 0 for any location you do not want to update.</div>
+        </div>
+        <div class="field">
+          <label class="label">Reference / Supplier / Note</label>
+          <input type="text" class="input" id="stNote" placeholder="e.g. Bill #442, Distributor Name, Dispatch ref">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="stockModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btnStockSubmit">Update Stock</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Import .xls / .csv Preview -->
+<div class="modal-backdrop" id="importModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title">Import .xls / .csv Inventory</span>
+      <button class="btn btn-ghost btn-icon" data-close="importModal">&times;</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+      <div id="impMetaInfo" style="font-size:13px;color:var(--text-muted);"></div>
+      <div class="form-grid-3">
+        <div class="field">
+          <label class="label">Target Location</label>
+          <select class="select" id="impTargetLoc"></select>
+        </div>
+        <div class="field">
+          <label class="label">Item Name Column *</label>
+          <select class="select" id="impColName"></select>
+        </div>
+        <div class="field">
+          <label class="label">Quantity Column</label>
+          <select class="select" id="impColQty"></select>
+        </div>
+        <div class="field">
+          <label class="label">Group / Category Column</label>
+          <select class="select" id="impColGroup"></select>
+        </div>
+        <div class="field">
+          <label class="label">Note / Status Column</label>
+          <select class="select" id="impColNote"></select>
+        </div>
+        <div class="field" style="justify-content:flex-end;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;padding-bottom:6px;">
+            <input type="checkbox" id="impSkipHeader" checked> First row is header
+          </label>
+        </div>
+      </div>
+      <div class="table-wrap" style="border:1px solid var(--border);border-radius:8px;max-height:240px;overflow:auto;">
+        <table>
+          <thead id="impPreviewHead"></thead>
+          <tbody id="impPreviewBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-close="importModal">Cancel</button>
+      <button type="button" class="btn btn-accent" id="btnConfirmImport">Import Items</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Location Add/Edit -->
+<div class="modal-backdrop" id="locModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <span class="modal-title" id="locModalTitle">Add Location</span>
+      <button class="btn btn-ghost btn-icon" data-close="locModal">&times;</button>
+    </div>
+    <form id="locForm">
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="locId">
+        <div class="field">
+          <label class="label">Location Name *</label>
+          <input type="text" class="input" id="locName" required placeholder="e.g. Main Showroom">
+        </div>
+        <div class="field">
+          <label class="label">Type</label>
+          <select class="select" id="locType">
+            <option value="Retail Showroom">Retail Showroom</option>
+            <option value="Godown / Warehouse">Godown / Warehouse</option>
+            <option value="Wholesale Depot">Wholesale Depot</option>
+            <option value="Branch Shop">Branch Shop</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label">Address / Area</label>
+          <input type="text" class="input" id="locAddr" placeholder="e.g. Station Road, Sahibganj">
+        </div>
+        <div class="field">
+          <label class="label">Contact Phone</label>
+          <input type="text" class="input" id="locPhone" placeholder="+91 ...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="locModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Location</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Invoice Preview / Print -->
+<div class="modal-backdrop" id="invoiceModal">
+  <div class="modal modal-lg">
+    <div class="modal-header no-print">
+      <span class="modal-title">GST Invoice / Challan</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary btn-sm" id="btnPrintInvoice">Print / Save PDF</button>
+        <button class="btn btn-ghost btn-icon" data-close="invoiceModal">&times;</button>
+      </div>
+    </div>
+    <div class="modal-body" id="invoicePrintArea"></div>
+  </div>
+</div>
+
+<!-- MODAL: Confirm Action -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <span class="modal-title" id="confirmTitle">Confirm Action</span>
+      <button class="btn btn-ghost btn-icon" data-close="confirmModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="font-size:13.5px;color:var(--text);"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-close="confirmModal">Cancel</button>
+      <button type="button" class="btn btn-danger" id="btnConfirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+
+<nav class="bottom-nav no-print" id="bottomNav" aria-label="Mobile navigation">
+  <button class="bnav-btn active" data-view="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="bnav-btn" data-view="inventory">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+    <span>Stock</span>
+  </button>
+  <button class="bnav-btn" data-view="locations">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+    <span>Places</span>
+  </button>
+  <button class="bnav-btn" data-view="billing">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>
+    <span>Billing</span>
+  </button>
+  <button class="bnav-btn" id="bnavMore">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <span>More</span>
+  </button>
+</nav>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'vyaparstock_local_v2';
+
+  const todayISO = () => {
+    const d = new Date();
+    const off = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - off).toISOString().slice(0, 10);
+  };
+
+  const uid = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+
+  const formatINR = (n) => {
+    const val = Number(n) || 0;
+    return '₹' + val.toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: val % 1 === 0 ? 0 : 2 });
+  };
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+
+  function defaultData() {
+    return {
+      business: {
+        name: '',
+        gstin: '',
+        phone: '',
+        address: '',
+        state: ''
+      },
+      categories: [
+        'Cooker', 'Infra Cooktop', 'Mixer', 'Gas Stove', 'Iron', 'Fan',
+        'Electric Kettle', 'Kadai', 'Tava', 'Dinner Set', 'Thermos/Flask',
+        'Geyser', 'Immersion Rod', 'Heater', 'Puja/Brassware', 'Hotpot',
+        'Sandwich Griller', '2-Piece Set', 'Other'
+      ],
+      locations: [
+        { id: 'loc_main', name: 'Main Shop', type: 'Retail Showroom', address: '', phone: '' }
+      ],
+      items: [],
+      transfers: [],
+      bills: [],
+      ledger: [],
+      nextInvSeq: 1001
+    };
+  }
+
+  let state = null;
+  let activeView = 'dashboard';
+  let invPriceMode = 'retail';
+  let billMode = 'retail';
+  let billCart = [];
+  let confirmCallback = null;
+  let stockScope = 'all';
+  let pendingImportRows = [];
+  let pendingImportFormat = '';
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items) && Array.isArray(parsed.locations)) {
+          return parsed;
+        }
+      }
+    } catch (e) { /* storage blocked or corrupt */ }
+    return defaultData();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const el = document.getElementById('storageInfo');
+      if (el) el.textContent = 'Saved ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      const el = document.getElementById('storageInfo');
+      if (el) el.textContent = 'In-memory mode';
+    }
+  }
+
+  function toast(msg, type = 'normal') {
+    const wrap = document.getElementById('toastWrap');
+    const div = document.createElement('div');
+    div.className = 'toast ' + (type === 'success' ? 'success' : type === 'error' ? 'error' : '');
+    div.textContent = msg;
+    wrap.appendChild(div);
+    setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 220); }, 2800);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function askConfirm(title, message, onOk) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    confirmCallback = onOk;
+    openModal('confirmModal');
+  }
+
+  const getTotalQty = (item) => state.locations.reduce((s, l) => s + (Number(item.stock?.[l.id]) || 0), 0);
+  const getLocName = (id) => state.locations.find(l => l.id === id)?.name || 'Unknown';
+  const getItemStatus = (item, locFilter = 'all') => {
+    const q = locFilter === 'all' ? getTotalQty(item) : (Number(item.stock?.[locFilter]) || 0);
+    if (q <= 0) return 'out';
+    if (locFilter === 'all' && q <= (Number(item.minStock) || 0)) return 'low';
+    if (locFilter !== 'all' && q <= Math.max(1, Math.ceil((Number(item.minStock) || 0) / Math.max(1, state.locations.length)))) return 'low';
+    return 'in';
+  };
+
+  function switchView(view) {
+    activeView = view;
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const target = document.getElementById('view-' + view);
+    if (target) target.classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    document.querySelectorAll('.bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    const titles = {
+      dashboard: 'Dashboard',
+      inventory: 'Inventory Management',
+      locations: 'Locations & Warehouses',
+      transfers: 'Stock Transfers',
+      billing: 'Billing & Challan (GST)',
+      ledger: 'Stock Movement Ledger',
+      settings: 'Backup & Settings'
+    };
+    document.getElementById('pageTitle').textContent = titles[view] || 'VyaparStock';
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarBackdrop').classList.remove('open');
+    renderAll();
+  }
+
+  function updateBadges() {
+    const lowOrOut = state.items.filter(it => getItemStatus(it) !== 'in').length;
+    const badge = document.getElementById('navLowBadge');
+    if (lowOrOut > 0) {
+      badge.style.display = 'inline-block';
+      badge.textContent = lowOrOut;
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+
+  function renderDashboard() {
+    const totalSkus = state.items.length;
+    let totalUnits = 0, costVal = 0, retailVal = 0, lowCount = 0, outCount = 0;
+    state.items.forEach(it => {
+      const q = getTotalQty(it);
+      totalUnits += q;
+      costVal += q * (Number(it.cost) || 0);
+      retailVal += q * (Number(it.retail) || 0);
+      const st = getItemStatus(it);
+      if (st === 'out') outCount++;
+      else if (st === 'low') lowCount++;
+    });
+
+    const today = todayISO();
+    const todaySales = state.bills.filter(b => b.date === today).reduce((s, b) => s + b.grandTotal, 0);
+
+    const onb = document.getElementById('dashOnboarding');
+    if (totalSkus === 0) {
+      onb.innerHTML = `
+        <div class="hero-empty">
+          <div>
+            <h2>Welcome to VyaparStock</h2>
+            <p>Your local-first inventory is clean and ready. Start by adding your first product, importing an Excel <strong>.xls / .csv</strong> sheet, or setting up your shop &amp; godown locations.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn hero-btn-light btn-sm" id="heroAddItem">+ Add First Item</button>
+            <button class="btn hero-btn-glass btn-sm" id="heroGoImport">Import .xls / .csv</button>
+            <button class="btn hero-btn-glass btn-sm" data-goto="locations">Setup Locations</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('heroAddItem')?.addEventListener('click', () => openItemModal(null));
+      document.getElementById('heroGoImport')?.addEventListener('click', () => switchView('inventory'));
+    } else {
+      onb.innerHTML = '';
+    }
+
+    document.getElementById('dashboardKpis').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-label">Stock Value (Cost)</div>
+          <div class="kpi-icon" style="background:#e0ecf7;color:#0f2942"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4.5 4.5 0 0 0 0-9"/></svg></div>
+        </div>
+        <div class="kpi-value num">${formatINR(costVal)}</div>
+        <div class="kpi-sub">Retail Value: ${formatINR(retailVal)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-label">SKUs / Total Units</div>
+          <div class="kpi-icon" style="background:#ccfbf1;color:#0d9488"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg></div>
+        </div>
+        <div class="kpi-value num">${totalSkus} <span style="font-size:15px;font-weight:500;color:var(--text-muted)">SKUs</span></div>
+        <div class="kpi-sub num">${totalUnits.toLocaleString('en-IN')} units · ${state.locations.length} location${state.locations.length===1?'':'s'}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-label">Low / Out of Stock</div>
+          <div class="kpi-icon" style="background:${(lowCount+outCount)>0?'#fef2f2':'#ecfdf5'};color:${(lowCount+outCount)>0?'#dc2626':'#059669'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+        </div>
+        <div class="kpi-value num" style="color:${(lowCount+outCount)>0?'var(--danger)':'var(--success)'}">${lowCount + outCount}</div>
+        <div class="kpi-sub">${outCount} out · ${lowCount} low stock</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-label">Today's Billing</div>
+          <div class="kpi-icon" style="background:#eff6ff;color:#2563eb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8"/></svg></div>
+        </div>
+        <div class="kpi-value num">${formatINR(todaySales)}</div>
+        <div class="kpi-sub">${state.bills.filter(b => b.date === today).length} today · ${state.bills.length} total</div>
+      </div>
+    `;
+
+    // Locations Bar Chart
+    const locTotals = state.locations.map(loc => {
+      const units = state.items.reduce((s, it) => s + (Number(it.stock?.[loc.id]) || 0), 0);
+      const val = state.items.reduce((s, it) => s + (Number(it.stock?.[loc.id]) || 0) * (Number(it.cost) || 0), 0);
+      return { name: loc.name, units, val };
+    });
+    const maxLocVal = Math.max(1, ...locTotals.map(l => l.val));
+    const colors = ['#1e3a5f', '#0d9488', '#2563eb', '#d97706', '#7c3aed'];
+    document.getElementById('chartLocations').innerHTML = locTotals.length ? locTotals.map((l, idx) => `
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span style="font-weight:600">${esc(l.name)}</span>
+          <span class="num">${formatINR(l.val)} <span style="color:var(--text-muted)">(${l.units} u)</span></span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${(l.val / maxLocVal * 100).toFixed(1)}%;background:${colors[idx % colors.length]}"></div>
+        </div>
+      </div>
+    `).join('') : '<div class="empty">No locations configured.</div>';
+
+    // Category Bar Chart (Top 6)
+    const catMap = {};
+    state.items.forEach(it => {
+      const val = getTotalQty(it) * (Number(it.cost) || 0);
+      catMap[it.group] = (catMap[it.group] || 0) + val;
+    });
+    const topCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const maxCatVal = Math.max(1, ...topCats.map(c => c[1]));
+    document.getElementById('chartCategories').innerHTML = topCats.length ? topCats.map(([name, val], idx) => `
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span style="font-weight:600">${esc(name)}</span>
+          <span class="num">${formatINR(val)}</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${(val / maxCatVal * 100).toFixed(1)}%;background:${colors[(idx+1) % colors.length]}"></div>
+        </div>
+      </div>
+    `).join('') : '<div class="empty">Add inventory items to see category breakdown.</div>';
+
+    // Alerts Table
+    const alerts = state.items.filter(it => getItemStatus(it) !== 'in' || (it.note && it.note.trim())).slice(0, 7);
+    document.getElementById('dashAlerts').innerHTML = alerts.length ? `
+      <table>
+        <thead><tr><th>Item</th><th style="text-align:right">Qty</th><th>Status / Note</th></tr></thead>
+        <tbody>
+          ${alerts.map(it => {
+            const st = getItemStatus(it);
+            const q = getTotalQty(it);
+            const stBadge = st === 'out' ? '<span class="badge badge-danger">Out</span>' : st === 'low' ? '<span class="badge badge-warning">Low</span>' : '<span class="badge badge-success">OK</span>';
+            return `<tr>
+              <td><div style="font-weight:600">${esc(it.name)}</div><div class="helper">${esc(it.group)}</div></td>
+              <td style="text-align:right;font-weight:600" class="num">${q} ${esc(it.unit)}</td>
+              <td>${stBadge} ${it.note ? `<span class="badge badge-note">${esc(it.note)}</span>` : ''}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty">All items are well stocked with no pending notes.</div>';
+
+    // Recent Ledger
+    const rec = state.ledger.slice(0, 6);
+    document.getElementById('dashRecentLedger').innerHTML = rec.length ? `
+      <table>
+        <thead><tr><th>Type</th><th>Item</th><th style="text-align:right">Qty</th><th>Date</th></tr></thead>
+        <tbody>
+          ${rec.map(l => {
+            const cls = l.type === 'in' ? 'badge-success' : l.type === 'out' ? 'badge-danger' : l.type === 'transfer' ? 'badge-info' : 'badge-neutral';
+            const lbl = l.type === 'in' ? 'In' : l.type === 'out' ? 'Sale' : l.type === 'transfer' ? 'Transfer' : 'Adjust';
+            return `<tr>
+              <td><span class="badge ${cls}">${lbl}</span></td>
+              <td><div style="font-weight:600">${esc(l.itemName)}</div><div class="helper">${esc(l.locName)}</div></td>
+              <td style="text-align:right;font-weight:600" class="num">${l.qty > 0 ? '+'+l.qty : l.qty}</td>
+              <td class="helper">${esc(l.date)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    ` : '<div class="empty">No movements logged yet.</div>';
+  }
+
+  function populateFilterSelects() {
+    // Category filter
+    const cf = document.getElementById('invCategoryFilter');
+    const prevC = cf.value;
+    cf.innerHTML = '<option value="all">All Groups</option>' + state.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    cf.value = state.categories.includes(prevC) ? prevC : 'all';
+
+    // Location filters
+    ['invLocationFilter', 'ledgerLocFilter'].forEach(id => {
+      const el = document.getElementById(id);
+      const prev = el.value;
+      el.innerHTML = '<option value="all">All Locations</option>' + state.locations.map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+      el.value = state.locations.some(l => l.id === prev) ? prev : 'all';
+    });
+
+    // Item form group
+    const ig = document.getElementById('itGroup');
+    ig.innerHTML = state.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+
+    // Transfer & Stock & Billing selects
+    ['trFrom', 'trTo', 'stLoc', 'billLocation'].forEach(id => {
+      const el = document.getElementById(id);
+      const prev = el.value;
+      el.innerHTML = state.locations.map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+      if (state.locations.some(l => l.id === prev)) el.value = prev;
+      else if (id === 'trTo' && state.locations.length > 1) el.value = state.locations[1].id;
+    });
+
+    const itemOpts = state.items.map(it => `<option value="${esc(it.id)}">${esc(it.name)} (${esc(it.sku)})</option>`).join('');
+    ['trItem', 'stItem', 'billAddItem'].forEach(id => {
+      const el = document.getElementById(id);
+      const prev = el.value;
+      el.innerHTML = itemOpts || '<option value="">No items</option>';
+      if (state.items.some(i => i.id === prev)) el.value = prev;
+    });
+  }
+
+  function renderInventory() {
+    const q = (document.getElementById('invSearch').value || '').trim().toLowerCase();
+    const cat = document.getElementById('invCategoryFilter').value || 'all';
+    const loc = document.getElementById('invLocationFilter').value || 'all';
+    const stFilter = document.getElementById('invStatusFilter').value || 'all';
+
+    document.getElementById('invPriceColHead').textContent = invPriceMode === 'retail' ? 'Retail / MRP (GST)' : 'Wholesale / MOQ (GST)';
+
+    const filtered = state.items.filter(it => {
+      if (cat !== 'all' && it.group !== cat) return false;
+      const st = getItemStatus(it, loc);
+      if (stFilter === 'in' && st !== 'in') return false;
+      if (stFilter === 'low' && st !== 'low') return false;
+      if (stFilter === 'out' && st !== 'out') return false;
+      if (stFilter === 'notes' && !(it.note && it.note.trim())) return false;
+      if (q) {
+        const hay = `${it.name} ${it.sku} ${it.hsn} ${it.group} ${it.note || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const tbody = document.getElementById('inventoryTbody');
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="7"><div class="empty">No matching items found. Try adjusting filters or add a new item.</div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(it => {
+      const dispQty = loc === 'all' ? getTotalQty(it) : (Number(it.stock?.[loc]) || 0);
+      const st = getItemStatus(it, loc);
+      const stBadge = st === 'out' ? '<span class="badge badge-danger">Out</span>' : st === 'low' ? '<span class="badge badge-warning">Low</span>' : '<span class="badge badge-success">In Stock</span>';
+      const priceHtml = invPriceMode === 'retail'
+        ? `<div class="num" style="font-weight:700">${formatINR(it.retail)}</div><div class="helper num">MRP ${formatINR(it.mrp)} · ${it.gst}% GST</div>`
+        : `<div class="num" style="font-weight:700;color:var(--accent)">${formatINR(it.wholesale)}</div><div class="helper num">MOQ ${it.moq || 1} ${esc(it.unit)} · ${it.gst}% GST</div>`;
+
+      const locHtml = state.locations.map(l => {
+        const lq = Number(it.stock?.[l.id]) || 0;
+        const shortName = l.name.split(' ')[0];
+        return `<span class="loc-pill ${lq === 0 ? 'zero' : ''} num" title="${esc(l.name)}">${esc(shortName)}: <strong>${lq}</strong></span>`;
+      }).join('');
+
+      return `<tr>
+        <td>
+          <div style="font-weight:600">${esc(it.name)}</div>
+          <div class="helper">${esc(it.sku)}${it.hsn ? ` · HSN ${esc(it.hsn)}` : ''}</div>
+        </td>
+        <td><span class="badge badge-neutral">${esc(it.group)}</span></td>
+        <td>${priceHtml}</td>
+        <td><div class="loc-pills">${locHtml}</div></td>
+        <td style="text-align:right;font-weight:700" class="num">${dispQty} <span style="font-weight:400;color:var(--text-muted);font-size:11.5px">${esc(it.unit)}</span></td>
+        <td>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
+            ${stBadge}
+            ${it.note ? `<span class="badge badge-note">${esc(it.note)}</span>` : ''}
+          </div>
+        </td>
+        <td style="text-align:right;white-space:nowrap;">
+          <button class="btn btn-secondary btn-sm" data-act="stockin" data-id="${esc(it.id)}" title="Quick Stock In/Out">± Stock</button>
+          <button class="btn btn-ghost btn-icon" data-act="edit" data-id="${esc(it.id)}" title="Edit Item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <button class="btn btn-ghost btn-icon" data-act="del" data-id="${esc(it.id)}" title="Delete Item" style="color:var(--danger)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderLocations() {
+    const grid = document.getElementById('locationsGrid');
+    grid.innerHTML = state.locations.map(loc => {
+      let skus = 0, units = 0, value = 0;
+      state.items.forEach(it => {
+        const q = Number(it.stock?.[loc.id]) || 0;
+        if (q > 0) skus++;
+        units += q;
+        value += q * (Number(it.cost) || 0);
+      });
+      return `
+        <div class="card">
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;">
+              <div>
+                <div style="font-size:16px;font-weight:700">${esc(loc.name)}</div>
+                <span class="badge badge-info" style="margin-top:4px">${esc(loc.type)}</span>
+              </div>
+              <div style="display:flex;gap:4px;">
+                <button class="btn btn-ghost btn-icon" data-loc-edit="${esc(loc.id)}" title="Edit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+                ${state.locations.length > 1 ? `<button class="btn btn-ghost btn-icon" data-loc-del="${esc(loc.id)}" title="Delete" style="color:var(--danger)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                </button>` : ''}
+              </div>
+            </div>
+            <div class="helper">${esc(loc.address || 'No address added')}${loc.phone ? ` · ${esc(loc.phone)}` : ''}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;background:var(--surface-2);border-radius:8px;border:1px solid var(--border);text-align:center;">
+              <div><div class="helper">SKUs</div><div class="num" style="font-weight:700;font-size:15px">${skus}</div></div>
+              <div><div class="helper">Units</div><div class="num" style="font-weight:700;font-size:15px">${units}</div></div>
+              <div><div class="helper">Value</div><div class="num" style="font-weight:700;font-size:13px">${formatINR(value)}</div></div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-secondary btn-sm" style="flex:1" data-loc-view="${esc(loc.id)}">View Stock</button>
+              <button class="btn btn-accent btn-sm" style="flex:1" data-loc-tr="${esc(loc.id)}">Transfer Out</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateTransferAvail() {
+    const itemId = document.getElementById('trItem').value;
+    const fromId = document.getElementById('trFrom').value;
+    const info = document.getElementById('trAvailInfo');
+    const item = state.items.find(i => i.id === itemId);
+    if (!item || !fromId) { info.textContent = ''; return; }
+    const avail = Number(item.stock?.[fromId]) || 0;
+    info.textContent = `Available at ${getLocName(fromId)}: ${avail} ${item.unit}`;
+  }
+
+  function renderTransfers() {
+    if (!document.getElementById('trDate').value) document.getElementById('trDate').value = todayISO();
+    updateTransferAvail();
+    const tbody = document.getElementById('transferHistoryTbody');
+    if (!state.transfers.length) {
+      tbody.innerHTML = '<tr><td colspan="5"><div class="empty">No stock transfers recorded yet.</div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = state.transfers.map(t => `
+      <tr>
+        <td class="helper">${esc(t.date)}</td>
+        <td style="font-weight:600">${esc(t.itemName)}</td>
+        <td>${esc(getLocName(t.fromId))} <span style="color:var(--accent);font-weight:700">→</span> ${esc(getLocName(t.toId))}</td>
+        <td style="text-align:right;font-weight:700" class="num">${t.qty}</td>
+        <td class="helper">${esc(t.note || '—')}</td>
+      </tr>
+    `).join('');
+  }
+
+  function calcBillTotals() {
+    const discPct = Math.max(0, Math.min(50, Number(document.getElementById('billDiscount').value) || 0));
+    let subTotal = 0, totalGst = 0;
+    const lines = billCart.map(c => {
+      const base = c.rate * c.qty;
+      const discountedBase = base * (1 - discPct / 100);
+      const gstAmt = discountedBase * (c.gst / 100);
+      subTotal += base;
+      totalGst += gstAmt;
+      return { ...c, base, discountedBase, gstAmt, lineTotal: discountedBase + gstAmt };
+    });
+    const discountAmt = subTotal * (discPct / 100);
+    const taxable = subTotal - discountAmt;
+    const grandTotal = Math.round(taxable + totalGst);
+    const roundOff = grandTotal - (taxable + totalGst);
+    return { lines, subTotal, discPct, discountAmt, taxable, totalGst, roundOff, grandTotal };
+  }
+
+  function renderBilling() {
+    const tbody = document.getElementById('billCartTbody');
+    const taxType = document.getElementById('billTaxType').value;
+    if (!billCart.length) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty">Add items above to create a Retail or Wholesale GST bill.</div></td></tr>';
+    } else {
+      tbody.innerHTML = billCart.map((c, idx) => `
+        <tr>
+          <td>
+            <div style="font-weight:600">${esc(c.name)}</div>
+            <div class="helper">${billMode === 'wholesale' ? 'Wholesale' : 'Retail'} · HSN ${esc(c.hsn || '—')}</div>
+          </td>
+          <td style="text-align:right"><input type="number" class="input num" data-cart-rate="${idx}" value="${c.rate}" min="0" step="0.01" style="width:88px;text-align:right;padding:4px 6px;"></td>
+          <td style="text-align:right"><input type="number" class="input num" data-cart-qty="${idx}" value="${c.qty}" min="1" step="1" style="width:68px;text-align:right;padding:4px 6px;"></td>
+          <td style="text-align:right" class="num">${c.gst}%</td>
+          <td style="text-align:right;font-weight:600" class="num">${formatINR(c.rate * c.qty)}</td>
+          <td style="text-align:right"><button class="btn btn-ghost btn-icon" data-cart-rm="${idx}" style="color:var(--danger)">&times;</button></td>
+        </tr>
+      `).join('');
+    }
+
+    const t = calcBillTotals();
+    document.getElementById('billTotalsBox').innerHTML = `
+      <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span class="num">${formatINR(t.subTotal)}</span></div>
+      ${t.discountAmt > 0 ? `<div style="display:flex;justify-content:space-between;color:var(--success)"><span>Discount (${t.discPct}%)</span><span class="num">-${formatINR(t.discountAmt)}</span></div>` : ''}
+      <div style="display:flex;justify-content:space-between"><span>Taxable Value</span><span class="num">${formatINR(t.taxable)}</span></div>
+      ${taxType === 'intra'
+        ? `<div style="display:flex;justify-content:space-between;color:var(--text-muted)"><span>CGST</span><span class="num">${formatINR(t.totalGst/2)}</span></div>
+           <div style="display:flex;justify-content:space-between;color:var(--text-muted)"><span>SGST</span><span class="num">${formatINR(t.totalGst/2)}</span></div>`
+        : `<div style="display:flex;justify-content:space-between;color:var(--text-muted)"><span>IGST</span><span class="num">${formatINR(t.totalGst)}</span></div>`
+      }
+      <div style="display:flex;justify-content:space-between;color:var(--text-muted)"><span>Round Off</span><span class="num">${t.roundOff >= 0 ? '+' : ''}${t.roundOff.toFixed(2)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700;border-top:1px solid var(--border);padding-top:8px;margin-top:4px;"><span>Grand Total</span><span class="num">${formatINR(t.grandTotal)}</span></div>
+    `;
+
+    // Past bills
+    const hist = document.getElementById('billsHistoryTbody');
+    if (!state.bills.length) {
+      hist.innerHTML = '<tr><td colspan="8"><div class="empty">No bills generated yet.</div></td></tr>';
+    } else {
+      hist.innerHTML = state.bills.map(b => `
+        <tr>
+          <td style="font-weight:700" class="num">${esc(b.invoiceNo)}</td>
+          <td class="helper">${esc(b.date)}</td>
+          <td><span class="badge ${b.mode === 'wholesale' ? 'badge-info' : 'badge-neutral'}">${b.mode === 'wholesale' ? 'Wholesale' : 'Retail'}</span></td>
+          <td><div style="font-weight:600">${esc(b.customer)}</div>${b.partyMeta ? `<div class="helper">${esc(b.partyMeta)}</div>` : ''}</td>
+          <td class="helper">${esc(b.locationName)}</td>
+          <td class="helper">${esc(b.payment)}</td>
+          <td style="text-align:right;font-weight:700" class="num">${formatINR(b.grandTotal)}</td>
+          <td style="text-align:right"><button class="btn btn-secondary btn-sm" data-view-inv="${esc(b.id)}">View / Print</button></td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  function showInvoiceModal(bill) {
+    const biz = state.business;
+    const area = document.getElementById('invoicePrintArea');
+    area.innerHTML = `
+      <div class="invoice-box">
+        <div class="inv-head">
+          <div>
+            <div style="font-size:18px;font-weight:800;color:var(--primary)">${esc(biz.name)}</div>
+            <div>${esc(biz.address)} · ${esc(biz.state)}</div>
+            <div>GSTIN: <strong>${esc(biz.gstin || 'Unregistered')}</strong> · Ph: ${esc(biz.phone || '—')}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:15px;font-weight:700;text-transform:uppercase">${bill.mode === 'wholesale' ? 'Wholesale Tax Invoice' : 'Retail Tax Invoice'}</div>
+            <div>Invoice #: <strong>${esc(bill.invoiceNo)}</strong></div>
+            <div>Date: <strong>${esc(bill.date)}</strong></div>
+            <div>From: ${esc(bill.locationName)}</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:14px;">
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase">Billed To</div>
+            <div style="font-weight:700;font-size:13.5px">${esc(bill.customer)}</div>
+            ${bill.partyMeta ? `<div>${esc(bill.partyMeta)}</div>` : ''}
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase">Payment Mode</div>
+            <div style="font-weight:600">${esc(bill.payment)}</div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Description</th>
+              <th>HSN</th>
+              <th style="text-align:right">Qty</th>
+              <th style="text-align:right">Rate (₹)</th>
+              <th style="text-align:right">GST %</th>
+              <th style="text-align:right">Taxable (₹)</th>
+              <th style="text-align:right">Total (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${bill.lines.map((l, i) => `
+              <tr>
+                <td>${i+1}</td>
+                <td style="font-weight:600">${esc(l.name)}</td>
+                <td>${esc(l.hsn || '—')}</td>
+                <td style="text-align:right" class="num">${l.qty} ${esc(l.unit || 'pcs')}</td>
+                <td style="text-align:right" class="num">${l.rate.toFixed(2)}</td>
+                <td style="text-align:right" class="num">${l.gst}%</td>
+                <td style="text-align:right" class="num">${l.discountedBase.toFixed(2)}</td>
+                <td style="text-align:right;font-weight:600" class="num">${l.lineTotal.toFixed(2)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="inv-totals">
+          <div><span>Subtotal:</span><span class="num">${formatINR(bill.subTotal)}</span></div>
+          ${bill.discountAmt > 0 ? `<div><span>Discount (${bill.discPct}%):</span><span class="num">-${formatINR(bill.discountAmt)}</span></div>` : ''}
+          <div><span>Taxable Value:</span><span class="num">${formatINR(bill.taxable)}</span></div>
+          ${bill.taxType === 'intra'
+            ? `<div><span>CGST:</span><span class="num">${formatINR(bill.totalGst/2)}</span></div>
+               <div><span>SGST:</span><span class="num">${formatINR(bill.totalGst/2)}</span></div>`
+            : `<div><span>IGST:</span><span class="num">${formatINR(bill.totalGst)}</span></div>`
+          }
+          <div><span>Round Off:</span><span class="num">${bill.roundOff >= 0 ? '+' : ''}${bill.roundOff.toFixed(2)}</span></div>
+          <div class="grand"><span>Grand Total:</span><span class="num">${formatINR(bill.grandTotal)}</span></div>
+        </div>
+        <div style="margin-top:26px;display:flex;justify-content:space-between;font-size:11.5px;color:#475569;">
+          <div>Thank you for your business! Subject to local jurisdiction.</div>
+          <div style="text-align:right;font-weight:600">For ${esc(biz.name)}<br><br>Authorised Signatory</div>
+        </div>
+      </div>
+    `;
+    openModal('invoiceModal');
+  }
+
+  function renderLedger() {
+    const q = (document.getElementById('ledgerSearch').value || '').trim().toLowerCase();
+    const type = document.getElementById('ledgerTypeFilter').value || 'all';
+    const locId = document.getElementById('ledgerLocFilter').value || 'all';
+    const locName = locId !== 'all' ? getLocName(locId) : '';
+
+    const rows = state.ledger.filter(l => {
+      if (type !== 'all' && l.type !== type) return false;
+      if (locName && !(l.locName || '').includes(locName)) return false;
+      if (q) {
+        const hay = `${l.itemName} ${l.note} ${l.locName}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const tbody = document.getElementById('ledgerTbody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty">No matching ledger records found.</div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(l => {
+      const cls = l.type === 'in' ? 'badge-success' : l.type === 'out' ? 'badge-danger' : l.type === 'transfer' ? 'badge-info' : 'badge-neutral';
+      const lbl = l.type === 'in' ? 'Stock In' : l.type === 'out' ? 'Sale / Out' : l.type === 'transfer' ? 'Transfer' : 'Adjust';
+      return `<tr>
+        <td class="helper">${esc(l.date)}</td>
+        <td><span class="badge ${cls}">${lbl}</span></td>
+        <td style="font-weight:600">${esc(l.itemName)}</td>
+        <td>${esc(l.locName)}</td>
+        <td style="text-align:right;font-weight:700" class="num">${l.qty > 0 ? '+'+l.qty : l.qty}</td>
+        <td class="helper">${esc(l.note || '—')}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderSettings() {
+    document.getElementById('bizName').value = state.business.name || '';
+    document.getElementById('bizGstin').value = state.business.gstin || '';
+    document.getElementById('bizPhone').value = state.business.phone || '';
+    document.getElementById('bizAddress').value = state.business.address || '';
+    document.getElementById('bizState').value = state.business.state || '';
+
+    document.getElementById('catTagsList').innerHTML = state.categories.map(c => `
+      <span class="badge badge-neutral" style="padding:5px 10px;font-size:12.5px;gap:6px;">
+        ${esc(c)}
+        <button type="button" data-del-cat="${esc(c)}" style="border:none;background:none;cursor:pointer;color:var(--text-muted);font-weight:700;line-height:1;">&times;</button>
+      </span>
+    `).join('');
+  }
+
+  function renderAll() {
+    updateBadges();
+    populateFilterSelects();
+    if (activeView === 'dashboard') renderDashboard();
+    else if (activeView === 'inventory') renderInventory();
+    else if (activeView === 'locations') renderLocations();
+    else if (activeView === 'transfers') renderTransfers();
+    else if (activeView === 'billing') renderBilling();
+    else if (activeView === 'ledger') renderLedger();
+    else if (activeView === 'settings') renderSettings();
+  }
+
+  // Open Item Modal (Create or Edit)
+  function openItemModal(item = null) {
+    document.getElementById('itemModalTitle').textContent = item ? 'Edit Inventory Item' : 'Add Inventory Item';
+    document.getElementById('itemId').value = item ? item.id : '';
+    document.getElementById('itName').value = item ? item.name : '';
+    document.getElementById('itGroup').value = item ? item.group : (state.categories[0] || 'Cooker');
+    document.getElementById('itSku').value = item ? item.sku : '';
+    document.getElementById('itHsn').value = item ? item.hsn : '';
+    document.getElementById('itUnit').value = item ? item.unit : 'pcs';
+    document.getElementById('itCost').value = item ? item.cost : 0;
+    document.getElementById('itMrp').value = item ? item.mrp : 0;
+    document.getElementById('itGst').value = item ? String(item.gst) : '18';
+    document.getElementById('itRetail').value = item ? item.retail : 0;
+    document.getElementById('itWholesale').value = item ? item.wholesale : 0;
+    document.getElementById('itMoq').value = item ? (item.moq || 5) : 5;
+    document.getElementById('itMinStock').value = item ? (item.minStock || 5) : 5;
+    document.getElementById('itNote').value = item ? (item.note || '') : '';
+
+    document.getElementById('itLocStockFields').innerHTML = state.locations.map(l => `
+      <div class="field">
+        <label class="label">${esc(l.name)}</label>
+        <input type="number" class="input num it-loc-input" data-loc-id="${esc(l.id)}" min="0" step="1" value="${item ? (Number(item.stock?.[l.id]) || 0) : 0}">
+      </div>
+    `).join('');
+    openModal('itemModal');
+  }
+
+  function renderStockModalLocations() {
+    const itemId = document.getElementById('stItem').value;
+    const item = state.items.find(i => i.id === itemId);
+    const singleLoc = document.getElementById('stLoc').value;
+    const singleAvail = document.getElementById('stSingleAvail');
+    if (item && singleLoc) {
+      singleAvail.textContent = `Available: ${Number(item.stock?.[singleLoc]) || 0} ${item.unit}`;
+    } else {
+      singleAvail.textContent = '';
+    }
+    const tbody = document.getElementById('stAllLocRows');
+    tbody.innerHTML = state.locations.map(l => {
+      const cur = item ? (Number(item.stock?.[l.id]) || 0) : 0;
+      return `<tr>
+        <td style="font-weight:600">${esc(l.name)}<div class="helper">${esc(l.type)}</div></td>
+        <td style="text-align:right" class="num">${cur} ${item ? esc(item.unit) : ''}</td>
+        <td style="text-align:right"><input type="number" class="input num st-all-qty" data-loc-id="${esc(l.id)}" min="0" step="1" value="0" style="width:92px;text-align:right;padding:5px 8px;"></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function openStockModal(itemId = null) {
+    if (!state.items.length) {
+      toast('Add an item or import an .xls/.csv file first', 'error');
+      return;
+    }
+    populateFilterSelects();
+    if (itemId) document.getElementById('stItem').value = itemId;
+    document.getElementById('stDate').value = todayISO();
+    document.getElementById('stQty').value = '';
+    document.getElementById('stFillAllQty').value = '';
+    document.getElementById('stNote').value = '';
+    document.getElementById('stSingleWrap').style.display = stockScope === 'single' ? 'block' : 'none';
+    document.getElementById('stAllWrap').style.display = stockScope === 'all' ? 'block' : 'none';
+    renderStockModalLocations();
+    openModal('stockModal');
+  }
+
+  function openLocModal(loc = null) {
+    document.getElementById('locModalTitle').textContent = loc ? 'Edit Location' : 'Add Location';
+    document.getElementById('locId').value = loc ? loc.id : '';
+    document.getElementById('locName').value = loc ? loc.name : '';
+    document.getElementById('locType').value = loc ? loc.type : 'Retail Showroom';
+    document.getElementById('locAddr').value = loc ? (loc.address || '') : '';
+    document.getElementById('locPhone').value = loc ? (loc.phone || '') : '';
+    openModal('locModal');
+  }
+
+  // Export CSV
+  function exportInventoryCsv() {
+    const locHeaders = state.locations.map(l => `"${l.name.replace(/"/g,'""')} Qty"`);
+    const headers = ['"Item Name"', '"Quantity"', '"Group"', '"SKU"', '"HSN"', '"Unit"', '"Cost"', '"MRP"', '"Retail Price"', '"Wholesale Price"', '"MOQ"', '"GST %"', '"Note"', ...locHeaders];
+    const rows = state.items.map(it => {
+      const tot = getTotalQty(it);
+      const locVals = state.locations.map(l => Number(it.stock?.[l.id]) || 0);
+      return [
+        `"${(it.name||'').replace(/"/g,'""')}"`,
+        tot,
+        `"${(it.group||'').replace(/"/g,'""')}"`,
+        `"${(it.sku||'').replace(/"/g,'""')}"`,
+        `"${(it.hsn||'').replace(/"/g,'""')}"`,
+        `"${(it.unit||'pcs').replace(/"/g,'""')}"`,
+        it.cost || 0, it.mrp || 0, it.retail || 0, it.wholesale || 0, it.moq || 1, it.gst || 0,
+        `"${(it.note||'').replace(/"/g,'""')}"`,
+        ...locVals
+      ].join(',');
+    });
+    const csv = [headers.join(','), ...rows].join('\n');
+    downloadFile(csv, `vyaparstock_inventory_${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+    toast('Inventory CSV exported', 'success');
+  }
+
+  function downloadFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 100);
+  }
+
+
+  // Export .xls (HTML-table format that Microsoft Excel, LibreOffice & Google Sheets open directly)
+  function exportInventoryXls() {
+    const locCols = state.locations.map(l => `<th>${esc(l.name)} Qty</th>`).join('');
+    const rows = state.items.map(it => {
+      const tot = getTotalQty(it);
+      const locVals = state.locations.map(l => `<td>${Number(it.stock?.[l.id]) || 0}</td>`).join('');
+      return `<tr>
+        <td>${esc(it.name)}</td><td>${tot}</td><td>${esc(it.group)}</td><td>${esc(it.sku)}</td>
+        <td>${esc(it.hsn)}</td><td>${esc(it.unit)}</td><td>${it.cost||0}</td><td>${it.mrp||0}</td>
+        <td>${it.retail||0}</td><td>${it.wholesale||0}</td><td>${it.moq||1}</td><td>${it.gst||0}</td>
+        <td>${esc(it.note||'')}</td>${locVals}
+      </tr>`;
+    }).join('');
+    const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><thead><tr><th>Item Name</th><th>Quantity</th><th>Group</th><th>SKU</th><th>HSN</th><th>Unit</th><th>Cost</th><th>MRP</th><th>Retail Price</th><th>Wholesale Price</th><th>MOQ</th><th>GST %</th><th>Note</th>${locCols}</tr></thead><tbody>${rows}</tbody></table></body></html>`;
+    downloadFile(doc, `vyaparstock_inventory_${todayISO()}.xls`, 'application/vnd.ms-excel;charset=utf-8;');
+    toast('Inventory .xls exported', 'success');
+  }
+
+  // Offline binary BIFF8 (.xls OLE2) parser for basic worksheets
+  function parseBiff8Xls(arrayBuffer) {
+    const u8 = new Uint8Array(arrayBuffer);
+    const dv = new DataView(arrayBuffer);
+    if (u8.length < 512) return null;
+    const isOle = u8[0]===0xD0 && u8[1]===0xCF && u8[2]===0x11 && u8[3]===0xE0;
+    if (!isOle) return null;
+
+    const sectorSize = 1 << dv.getUint16(30, true);
+    const miniSectorSize = 1 << dv.getUint16(32, true);
+    const numFatSectors = dv.getInt32(44, true);
+    const firstDirSector = dv.getInt32(48, true);
+    const miniCutoff = dv.getUint32(56, true);
+    const firstMiniFat = dv.getInt32(60, true);
+    const numMiniFat = dv.getInt32(64, true);
+    const firstDifat = dv.getInt32(68, true);
+    const numDifat = dv.getInt32(72, true);
+
+    const sectorOffset = (sec) => (sec + 1) * sectorSize;
+    const difat = [];
+    for (let i = 0; i < 109 && i < numFatSectors; i++) {
+      const s = dv.getInt32(76 + i * 4, true);
+      if (s >= 0) difat.push(s);
+    }
+    let nextDifat = firstDifat;
+    for (let d = 0; d < numDifat && nextDifat >= 0; d++) {
+      const off = sectorOffset(nextDifat);
+      for (let i = 0; i < (sectorSize / 4) - 1; i++) {
+        const s = dv.getInt32(off + i * 4, true);
+        if (s >= 0) difat.push(s);
+      }
+      nextDifat = dv.getInt32(off + sectorSize - 4, true);
+    }
+    const fat = [];
+    for (const s of difat) {
+      const off = sectorOffset(s);
+      for (let i = 0; i < sectorSize / 4; i++) fat.push(dv.getInt32(off + i * 4, true));
+    }
+    const readChain = (startSec, limit = -1) => {
+      const chunks = [];
+      let s = startSec, total = 0, guard = 0;
+      while (s >= 0 && s < fat.length && guard++ < 50000) {
+        const off = sectorOffset(s);
+        if (off + sectorSize <= u8.length) {
+          chunks.push(u8.subarray(off, off + sectorSize));
+          total += sectorSize;
+          if (limit >= 0 && total >= limit) break;
+        }
+        s = fat[s];
+      }
+      const len = limit >= 0 ? Math.min(limit, total) : total;
+      const out = new Uint8Array(len);
+      let pos = 0;
+      for (const c of chunks) {
+        const take = Math.min(c.length, len - pos);
+        out.set(c.subarray(0, take), pos);
+        pos += take;
+        if (pos >= len) break;
+      }
+      return out;
+    };
+
+    const dirBytes = readChain(firstDirSector);
+    const dirDv = new DataView(dirBytes.buffer, dirBytes.byteOffset, dirBytes.byteLength);
+    let wbEntry = null, rootEntry = null;
+    for (let off = 0; off + 128 <= dirBytes.length; off += 128) {
+      const nameLen = dirDv.getUint16(off + 64, true);
+      if (nameLen < 2) continue;
+      let name = '';
+      for (let i = 0; i < nameLen - 2; i += 2) name += String.fromCharCode(dirDv.getUint16(off + i, true));
+      const startSec = dirDv.getInt32(off + 116, true);
+      const size = dirDv.getUint32(off + 120, true);
+      const low = name.toLowerCase();
+      if (low === 'root entry') rootEntry = { startSec, size };
+      if (low === 'workbook' || low === 'book') wbEntry = { startSec, size };
+    }
+    if (!wbEntry) return null;
+
+    let wbBytes;
+    if (wbEntry.size < miniCutoff && rootEntry && firstMiniFat >= 0) {
+      const miniStream = readChain(rootEntry.startSec, rootEntry.size);
+      const mfBytes = readChain(firstMiniFat, numMiniFat * sectorSize);
+      const mfDv = new DataView(mfBytes.buffer, mfBytes.byteOffset, mfBytes.byteLength);
+      const miniFat = [];
+      for (let i = 0; i < mfBytes.length / 4; i++) miniFat.push(mfDv.getInt32(i * 4, true));
+      const out = new Uint8Array(wbEntry.size);
+      let s = wbEntry.startSec, pos = 0, guard = 0;
+      while (s >= 0 && pos < wbEntry.size && guard++ < 50000) {
+        const off = s * miniSectorSize;
+        const take = Math.min(miniSectorSize, wbEntry.size - pos);
+        if (off + take <= miniStream.length) out.set(miniStream.subarray(off, off + take), pos);
+        pos += take;
+        s = miniFat[s];
+      }
+      wbBytes = out;
+    } else {
+      wbBytes = readChain(wbEntry.startSec, wbEntry.size);
+    }
+
+    const wdv = new DataView(wbBytes.buffer, wbBytes.byteOffset, wbBytes.byteLength);
+    // Parse records: SST + Sheet 1 cells
+    const sst = [];
+    const cells = {};
+    let maxRow = -1, maxCol = -1;
+    let bofCount = 0;
+
+    // Collect CONTINUE-merged SST records first
+    let pos = 0;
+    const recs = [];
+    while (pos + 4 <= wbBytes.length) {
+      const type = wdv.getUint16(pos, true);
+      const len = wdv.getUint16(pos + 2, true);
+      const dataStart = pos + 4;
+      if (dataStart + len > wbBytes.length) break;
+      recs.push({ type, len, start: dataStart });
+      pos = dataStart + len;
+    }
+
+    const decodeRk = (rk) => {
+      const div100 = (rk & 1) !== 0;
+      const isInt = (rk & 2) !== 0;
+      let val;
+      if (isInt) val = rk >> 2;
+      else {
+        const buf = new ArrayBuffer(8);
+        const bv = new DataView(buf);
+        bv.setUint32(0, 0, true);
+        bv.setUint32(4, rk & 0xFFFFFFFC, true);
+        val = bv.getFloat64(0, true);
+      }
+      return div100 ? val / 100 : val;
+    };
+
+    for (let ri = 0; ri < recs.length; ri++) {
+      const r = recs[ri];
+      if (r.type === 0x00FC) { // SST
+        const parts = [{ start: r.start, len: r.len }];
+        while (ri + 1 < recs.length && recs[ri + 1].type === 0x003C) {
+          ri++;
+          parts.push({ start: recs[ri].start, len: recs[ri].len });
+        }
+        let pi = 0, po = 8;
+        const readByte = () => {
+          while (pi < parts.length && po >= parts[pi].len) { pi++; po = 0; }
+          if (pi >= parts.length) return 0;
+          return wbBytes[parts[pi].start + po++];
+        };
+        const readU16 = () => readByte() | (readByte() << 8);
+        const readU32 = () => (readByte() | (readByte() << 8) | (readByte() << 16) | (readByte() << 24)) >>> 0;
+        const uniqueCount = new DataView(wbBytes.buffer, wbBytes.byteOffset + r.start, r.len).getUint32(4, true);
+        for (let si = 0; si < uniqueCount && pi < parts.length; si++) {
+          const cch = readU16();
+          const flags = readByte();
+          let is16 = (flags & 0x01) !== 0;
+          const hasExt = (flags & 0x04) !== 0;
+          const hasRich = (flags & 0x08) !== 0;
+          const rtRuns = hasRich ? readU16() : 0;
+          const extSize = hasExt ? readU32() : 0;
+          let str = '';
+          for (let ci = 0; ci < cch; ci++) {
+            if (pi < parts.length && po >= parts[pi].len) {
+              pi++; po = 0;
+              if (pi < parts.length) { const contFlag = wbBytes[parts[pi].start + po++]; is16 = (contFlag & 1) !== 0; }
+            }
+            if (is16) str += String.fromCharCode(readU16());
+            else str += String.fromCharCode(readByte());
+          }
+          for (let k = 0; k < rtRuns * 4 + extSize; k++) readByte();
+          sst.push(str);
+        }
+      } else if (r.type === 0x0809) { // BOF
+        bofCount++;
+      } else if (bofCount === 2) {
+        // First worksheet cells
+        const off = r.start;
+        if (r.type === 0x00FD && r.len >= 10) { // LABELSST
+          const row = wdv.getUint16(off, true), col = wdv.getUint16(off + 2, true);
+          const idx = wdv.getUint32(off + 6, true);
+          cells[`${row},${col}`] = sst[idx] ?? '';
+          if (row > maxRow) maxRow = row; if (col > maxCol) maxCol = col;
+        } else if (r.type === 0x0204 && r.len >= 8) { // LABEL
+          const row = wdv.getUint16(off, true), col = wdv.getUint16(off + 2, true);
+          const cch = wdv.getUint16(off + 6, true);
+          const is16 = wbBytes[off + 8] & 1;
+          let str = '';
+          for (let i = 0; i < cch; i++) str += String.fromCharCode(is16 ? wdv.getUint16(off + 9 + i * 2, true) : wbBytes[off + 9 + i]);
+          cells[`${row},${col}`] = str;
+          if (row > maxRow) maxRow = row; if (col > maxCol) maxCol = col;
+        } else if (r.type === 0x0203 && r.len >= 14) { // NUMBER
+          const row = wdv.getUint16(off, true), col = wdv.getUint16(off + 2, true);
+          cells[`${row},${col}`] = String(wdv.getFloat64(off + 6, true));
+          if (row > maxRow) maxRow = row; if (col > maxCol) maxCol = col;
+        } else if (r.type === 0x027E && r.len >= 10) { // RK
+          const row = wdv.getUint16(off, true), col = wdv.getUint16(off + 2, true);
+          cells[`${row},${col}`] = String(decodeRk(wdv.getInt32(off + 6, true)));
+          if (row > maxRow) maxRow = row; if (col > maxCol) maxCol = col;
+        } else if (r.type === 0x00BD && r.len >= 10) { // MULRK
+          const row = wdv.getUint16(off, true), firstCol = wdv.getUint16(off + 2, true);
+          const count = Math.floor((r.len - 6) / 6);
+          for (let k = 0; k < count; k++) {
+            const col = firstCol + k;
+            const rk = wdv.getInt32(off + 4 + k * 6 + 2, true);
+            cells[`${row},${col}`] = String(decodeRk(rk));
+            if (row > maxRow) maxRow = row; if (col > maxCol) maxCol = col;
+          }
+        }
+      }
+    }
+
+    if (maxRow < 0) return null;
+    const rows = [];
+    for (let r = 0; r <= maxRow; r++) {
+      const rowArr = [];
+      let nonEmpty = false;
+      for (let c = 0; c <= maxCol; c++) {
+        const v = (cells[`${r},${c}`] ?? '').trim();
+        if (v) nonEmpty = true;
+        rowArr.push(v);
+      }
+      if (nonEmpty) rows.push(rowArr);
+    }
+    return rows;
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const buf = reader.result;
+      const u8 = new Uint8Array(buf);
+      let rows = null;
+      let fmt = '';
+
+      // 1. Check OLE2 binary .xls
+      if (u8.length >= 8 && u8[0]===0xD0 && u8[1]===0xCF && u8[2]===0x11 && u8[3]===0xE0) {
+        try { rows = parseBiff8Xls(buf); fmt = 'Binary Excel (.xls BIFF8)'; } catch (e) { rows = null; }
+      }
+
+      if (!rows) {
+        const text = new TextDecoder('utf-8').decode(u8);
+        const low = text.toLowerCase();
+        if (low.includes('<table') && low.includes('<tr')) {
+          // HTML-table .xls
+          const doc = new DOMParser().parseFromString(text, 'text/html');
+          const trs = Array.from(doc.querySelectorAll('table tr'));
+          rows = trs.map(tr => Array.from(tr.querySelectorAll('th,td')).map(td => td.textContent.trim())).filter(r => r.some(Boolean));
+          fmt = 'Excel HTML Table (.xls)';
+        } else if (low.includes('<workbook') && low.includes('<row')) {
+          // SpreadsheetML XML 2003 .xls
+          const doc = new DOMParser().parseFromString(text, 'text/xml');
+          const xrows = Array.from(doc.getElementsByTagName('Row'));
+          rows = xrows.map(xr => Array.from(xr.getElementsByTagName('Data')).map(d => d.textContent.trim())).filter(r => r.some(Boolean));
+          fmt = 'Excel XML 2003 (.xls)';
+        } else {
+          // CSV / TSV
+          const lines = text.split(/\r?\n/).filter(l => l.trim());
+          const useTab = lines.length && (lines[0].split('\t').length > lines[0].split(',').length);
+          rows = lines.map(l => useTab ? l.split('\t').map(s => s.trim()) : parseCsvLine(l)).filter(r => r.some(Boolean));
+          fmt = useTab ? 'Tab-Separated (.tsv/.xls)' : 'CSV';
+        }
+      }
+
+      if (!rows || !rows.length) {
+        toast('Could not read rows from file. Try saving as .xls (Excel 97-2003) or .csv.', 'error');
+        return;
+      }
+
+      pendingImportRows = rows;
+      pendingImportFormat = fmt;
+      openImportPreviewModal(file.name);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function openImportPreviewModal(fileName) {
+    const maxCols = Math.max(...pendingImportRows.map(r => r.length));
+    const headerRow = pendingImportRows[0] || [];
+    const colOpts = (allowNone) => (allowNone ? '<option value="-1">— None —</option>' : '') +
+      Array.from({ length: maxCols }, (_, i) => `<option value="${i}">Col ${i+1}: ${esc((headerRow[i] || 'Empty').slice(0, 24))}</option>`).join('');
+
+    const findCol = (keywords) => {
+      for (let i = 0; i < headerRow.length; i++) {
+        const h = (headerRow[i] || '').toLowerCase();
+        if (keywords.some(k => h.includes(k))) return i;
+      }
+      return -1;
+    };
+
+    document.getElementById('impMetaInfo').innerHTML = `Detected <strong>${pendingImportRows.length} rows</strong> from <strong>${esc(fileName)}</strong> (${esc(pendingImportFormat)}). Confirm columns below before importing.`;
+    document.getElementById('impTargetLoc').innerHTML =
+      state.locations.map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('') +
+      (state.locations.length > 1 ? '<option value="__all__">All Locations (Same Qty Each)</option>' : '');
+
+    document.getElementById('impColName').innerHTML = colOpts(false);
+    document.getElementById('impColQty').innerHTML = colOpts(true);
+    document.getElementById('impColGroup').innerHTML = colOpts(true);
+    document.getElementById('impColNote').innerHTML = colOpts(true);
+
+    const autoName = findCol(['item', 'name', 'product', 'description', 'particular']);
+    const autoQty = findCol(['qty', 'quantity', 'stock', 'count', 'pcs']);
+    const autoGroup = findCol(['group', 'category', 'cat', 'type']);
+    const autoNote = findCol(['note', 'remark', 'status', 'comment']);
+
+    document.getElementById('impColName').value = String(autoName >= 0 ? autoName : 0);
+    document.getElementById('impColQty').value = String(autoQty >= 0 ? autoQty : (maxCols > 1 ? 1 : -1));
+    document.getElementById('impColGroup').value = String(autoGroup >= 0 ? autoGroup : (maxCols > 2 ? 2 : -1));
+    document.getElementById('impColNote').value = String(autoNote >= 0 ? autoNote : -1);
+
+    renderImportPreview();
+    openModal('importModal');
+  }
+
+  function renderImportPreview() {
+    const skip = document.getElementById('impSkipHeader').checked;
+    const cn = Number(document.getElementById('impColName').value);
+    const cq = Number(document.getElementById('impColQty').value);
+    const cg = Number(document.getElementById('impColGroup').value);
+    const cno = Number(document.getElementById('impColNote').value);
+
+    const dataRows = (skip ? pendingImportRows.slice(1) : pendingImportRows).slice(0, 6);
+    document.getElementById('impPreviewHead').innerHTML = '<tr><th>Item Name</th><th style="text-align:right">Qty</th><th>Group</th><th>Note</th></tr>';
+    document.getElementById('impPreviewBody').innerHTML = dataRows.length ? dataRows.map(r => `
+      <tr>
+        <td style="font-weight:600">${esc(r[cn] || '—')}</td>
+        <td style="text-align:right" class="num">${cq >= 0 ? esc(r[cq] || '0') : '0'}</td>
+        <td>${cg >= 0 ? esc(r[cg] || 'Other') : 'Other'}</td>
+        <td class="helper">${cno >= 0 ? esc(r[cno] || '') : ''}</td>
+      </tr>
+    `).join('') : '<tr><td colspan="4" class="empty">No preview rows</td></tr>';
+  }
+
+  // Simple CSV line parser
+  function parseCsvLine(line) {
+    const res = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (ch === ',' && !inQ) {
+        res.push(cur.trim());
+        cur = '';
+      } else cur += ch;
+    }
+    res.push(cur.trim());
+    return res;
+  }
+
+  // Event Bindings
+  function initEvents() {
+    // Nav
+    document.getElementById('navList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-btn');
+      if (btn && btn.dataset.view) switchView(btn.dataset.view);
+    });
+
+    // Mobile bottom nav
+    document.getElementById('bottomNav').addEventListener('click', (e) => {
+      const more = e.target.closest('#bnavMore');
+      if (more) {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('sidebarBackdrop').classList.add('open');
+        return;
+      }
+      const btn = e.target.closest('.bnav-btn');
+      if (btn && btn.dataset.view) switchView(btn.dataset.view);
+    });
+
+    // Keyboard shortcuts: '/' focuses search, Escape closes open modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarBackdrop').classList.remove('open');
+      } else if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        if (activeView !== 'inventory') switchView('inventory');
+        document.getElementById('invSearch')?.focus();
+      }
+    });
+
+    // Mobile drawer
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebarBackdrop').classList.add('open');
+    });
+    document.getElementById('sidebarBackdrop').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarBackdrop').classList.remove('open');
+    });
+
+    // Close modals
+    document.addEventListener('click', (e) => {
+      const closeBtn = e.target.closest('[data-close]');
+      if (closeBtn) closeModal(closeBtn.dataset.close);
+      if (e.target.classList.contains('modal-backdrop')) e.target.classList.remove('open');
+      const gotoBtn = e.target.closest('[data-goto]');
+      if (gotoBtn) switchView(gotoBtn.dataset.goto);
+    });
+
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      closeModal('confirmModal');
+      if (typeof confirmCallback === 'function') {
+        confirmCallback();
+        confirmCallback = null;
+      }
+    });
+
+    // Quick Topbar Actions
+    document.getElementById('btnQuickAddItem').addEventListener('click', () => openItemModal(null));
+    document.getElementById('btnQuickStockIn').addEventListener('click', () => openStockModal(null));
+    document.getElementById('btnQuickTransfer').addEventListener('click', () => switchView('transfers'));
+
+    // Item Form Submit
+    document.getElementById('itemForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('itemId').value;
+      const name = document.getElementById('itName').value.trim();
+      if (!name) return;
+      const stockObj = {};
+      document.querySelectorAll('.it-loc-input').forEach(inp => {
+        stockObj[inp.dataset.locId] = Math.max(0, parseInt(inp.value, 10) || 0);
+      });
+      const skuRaw = document.getElementById('itSku').value.trim();
+      const payload = {
+        name,
+        group: document.getElementById('itGroup').value,
+        sku: skuRaw || ('SKU-' + Math.random().toString(36).slice(2, 6).toUpperCase()),
+        hsn: document.getElementById('itHsn').value.trim(),
+        unit: document.getElementById('itUnit').value,
+        cost: Number(document.getElementById('itCost').value) || 0,
+        mrp: Number(document.getElementById('itMrp').value) || 0,
+        gst: Number(document.getElementById('itGst').value) || 0,
+        retail: Number(document.getElementById('itRetail').value) || 0,
+        wholesale: Number(document.getElementById('itWholesale').value) || 0,
+        moq: Math.max(1, parseInt(document.getElementById('itMoq').value, 10) || 1),
+        minStock: Math.max(0, parseInt(document.getElementById('itMinStock').value, 10) || 0),
+        note: document.getElementById('itNote').value.trim(),
+        stock: stockObj
+      };
+      if (id) {
+        const idx = state.items.findIndex(i => i.id === id);
+        if (idx >= 0) state.items[idx] = { ...state.items[idx], ...payload };
+        toast('Item updated', 'success');
+      } else {
+        const newId = uid('it');
+        state.items.unshift({ id: newId, ...payload });
+        const tot = Object.values(stockObj).reduce((a, b) => a + b, 0);
+        if (tot > 0) {
+          state.ledger.unshift({ id: uid('lg'), date: todayISO(), type: 'in', itemId: newId, itemName: name, locName: 'Opening Stock', qty: tot, note: 'New item created' });
+        }
+        toast('Item added to inventory', 'success');
+      }
+      saveState();
+      closeModal('itemModal');
+      renderAll();
+    });
+
+    // Inventory Filters & Actions
+    ['invSearch', 'invCategoryFilter', 'invLocationFilter', 'invStatusFilter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderInventory);
+      document.getElementById(id).addEventListener('change', renderInventory);
+    });
+    document.getElementById('invPriceMode').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      invPriceMode = btn.dataset.mode;
+      document.querySelectorAll('#invPriceMode .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderInventory();
+    });
+    document.getElementById('btnExportCsv').addEventListener('click', exportInventoryCsv);
+    document.getElementById('btnExportXls').addEventListener('click', exportInventoryXls);
+    document.getElementById('inputImportXlsToolbar').addEventListener('change', (e) => {
+      handleImportFile(e.target.files?.[0]); e.target.value = '';
+    });
+    document.getElementById('inventoryTbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const item = state.items.find(i => i.id === btn.dataset.id);
+      if (!item) return;
+      if (btn.dataset.act === 'edit') openItemModal(item);
+      else if (btn.dataset.act === 'stockin') openStockModal(item.id);
+      else if (btn.dataset.act === 'del') {
+        askConfirm('Delete Item', `Remove "${item.name}" from your inventory?`, () => {
+          state.items = state.items.filter(i => i.id !== item.id);
+          saveState();
+          renderAll();
+          toast('Item deleted');
+        });
+      }
+    });
+
+    // Stock In / Out Scope Toggle & Live Updates
+    document.getElementById('stScopeToggle').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      stockScope = btn.dataset.scope;
+      document.querySelectorAll('#stScopeToggle .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('stSingleWrap').style.display = stockScope === 'single' ? 'block' : 'none';
+      document.getElementById('stAllWrap').style.display = stockScope === 'all' ? 'block' : 'none';
+      renderStockModalLocations();
+    });
+    document.getElementById('stItem').addEventListener('change', renderStockModalLocations);
+    document.getElementById('stLoc').addEventListener('change', renderStockModalLocations);
+    document.getElementById('btnStFillAll').addEventListener('click', () => {
+      const val = Math.max(0, parseInt(document.getElementById('stFillAllQty').value, 10) || 0);
+      document.querySelectorAll('.st-all-qty').forEach(inp => inp.value = val);
+    });
+
+    // Stock In / Out Form (Single or All Locations)
+    document.getElementById('stockForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = document.getElementById('stType').value;
+      const item = state.items.find(i => i.id === document.getElementById('stItem').value);
+      const date = document.getElementById('stDate').value || todayISO();
+      const note = document.getElementById('stNote').value.trim();
+      if (!item) return;
+
+      item.stock = item.stock || {};
+      const updates = [];
+      if (stockScope === 'single') {
+        const locId = document.getElementById('stLoc').value;
+        const qty = Math.max(0, parseInt(document.getElementById('stQty').value, 10) || 0);
+        if (!locId || qty <= 0) { toast('Enter a quantity greater than 0', 'error'); return; }
+        updates.push({ locId, qty });
+      } else {
+        document.querySelectorAll('.st-all-qty').forEach(inp => {
+          const qty = Math.max(0, parseInt(inp.value, 10) || 0);
+          if (qty > 0) updates.push({ locId: inp.dataset.locId, qty });
+        });
+        if (!updates.length) { toast('Enter quantity for at least one location', 'error'); return; }
+      }
+
+      // Validate stock out before applying
+      if (type === 'out') {
+        for (const u of updates) {
+          const cur = Number(item.stock[u.locId]) || 0;
+          if (cur < u.qty) {
+            toast(`Only ${cur} ${item.unit} available at ${getLocName(u.locId)}`, 'error');
+            return;
+          }
+        }
+      }
+
+      const ledgerType = type === 'in' ? 'in' : type === 'out' ? 'out' : 'adjust';
+      const sign = type === 'out' ? -1 : 1;
+      updates.forEach(u => {
+        const cur = Number(item.stock[u.locId]) || 0;
+        const delta = sign * u.qty;
+        item.stock[u.locId] = cur + delta;
+        state.ledger.unshift({
+          id: uid('lg'),
+          date,
+          type: ledgerType,
+          itemId: item.id,
+          itemName: item.name,
+          locName: getLocName(u.locId),
+          qty: delta,
+          note: note || (type === 'in' ? 'Stock In' : type === 'out' ? 'Stock Out' : 'Manual adjustment')
+        });
+      });
+
+      saveState();
+      closeModal('stockModal');
+      renderAll();
+      toast(`Updated ${updates.length} location${updates.length > 1 ? 's' : ''} (${type === 'out' ? 'Stock Out' : 'Stock In'})`, 'success');
+    });
+
+    // Locations
+    document.getElementById('btnAddLocation').addEventListener('click', () => openLocModal(null));
+    document.getElementById('locForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('locId').value;
+      const name = document.getElementById('locName').value.trim();
+      if (!name) return;
+      const payload = {
+        name,
+        type: document.getElementById('locType').value,
+        address: document.getElementById('locAddr').value.trim(),
+        phone: document.getElementById('locPhone').value.trim()
+      };
+      if (id) {
+        const idx = state.locations.findIndex(l => l.id === id);
+        if (idx >= 0) state.locations[idx] = { ...state.locations[idx], ...payload };
+        toast('Location updated', 'success');
+      } else {
+        const newId = uid('loc');
+        state.locations.push({ id: newId, ...payload });
+        state.items.forEach(it => { it.stock = it.stock || {}; it.stock[newId] = 0; });
+        toast('Location added', 'success');
+      }
+      saveState();
+      closeModal('locModal');
+      renderAll();
+    });
+
+    document.getElementById('locationsGrid').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-loc-edit]');
+      const delBtn = e.target.closest('[data-loc-del]');
+      const viewBtn = e.target.closest('[data-loc-view]');
+      const trBtn = e.target.closest('[data-loc-tr]');
+      if (editBtn) openLocModal(state.locations.find(l => l.id === editBtn.dataset.locEdit));
+      else if (delBtn) {
+        const loc = state.locations.find(l => l.id === delBtn.dataset.locDel);
+        if (!loc) return;
+        const units = state.items.reduce((s, it) => s + (Number(it.stock?.[loc.id]) || 0), 0);
+        if (units > 0) { toast(`Transfer ${units} units out before deleting "${loc.name}"`, 'error'); return; }
+        askConfirm('Delete Location', `Remove "${loc.name}"?`, () => {
+          state.locations = state.locations.filter(l => l.id !== loc.id);
+          saveState();
+          renderAll();
+          toast('Location removed');
+        });
+      } else if (viewBtn) {
+        switchView('inventory');
+        document.getElementById('invLocationFilter').value = viewBtn.dataset.locView;
+        renderInventory();
+      } else if (trBtn) {
+        switchView('transfers');
+        document.getElementById('trFrom').value = trBtn.dataset.locTr;
+        updateTransferAvail();
+      }
+    });
+
+    // Transfers
+    document.getElementById('trItem').addEventListener('change', updateTransferAvail);
+    document.getElementById('trFrom').addEventListener('change', updateTransferAvail);
+    document.getElementById('transferForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const item = state.items.find(i => i.id === document.getElementById('trItem').value);
+      const fromId = document.getElementById('trFrom').value;
+      const toId = document.getElementById('trTo').value;
+      const qty = Math.max(1, parseInt(document.getElementById('trQty').value, 10) || 0);
+      const date = document.getElementById('trDate').value || todayISO();
+      const note = document.getElementById('trNote').value.trim();
+
+      if (!item || !fromId || !toId) return;
+      if (fromId === toId) { toast('Choose different source and destination locations', 'error'); return; }
+      const avail = Number(item.stock?.[fromId]) || 0;
+      if (avail < qty) { toast(`Only ${avail} ${item.unit} available at ${getLocName(fromId)}`, 'error'); return; }
+
+      item.stock[fromId] = avail - qty;
+      item.stock[toId] = (Number(item.stock[toId]) || 0) + qty;
+      state.transfers.unshift({ id: uid('tr'), date, itemId: item.id, itemName: item.name, fromId, toId, qty, note });
+      state.ledger.unshift({
+        id: uid('lg'), date, type: 'transfer', itemId: item.id, itemName: item.name,
+        locName: `${getLocName(fromId)} → ${getLocName(toId)}`, qty, note: note || 'Stock transfer'
+      });
+      saveState();
+      document.getElementById('trQty').value = '';
+      document.getElementById('trNote').value = '';
+      renderAll();
+      toast(`Transferred ${qty} ${item.unit} to ${getLocName(toId)}`, 'success');
+    });
+
+    // Billing
+    document.getElementById('billModeToggle').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      billMode = btn.dataset.mode;
+      document.querySelectorAll('#billModeToggle .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      billCart.forEach(c => {
+        const it = state.items.find(i => i.id === c.itemId);
+        if (it) c.rate = billMode === 'wholesale' ? Number(it.wholesale) : Number(it.retail);
+      });
+      renderBilling();
+    });
+
+    document.getElementById('btnBillAddLine').addEventListener('click', () => {
+      const item = state.items.find(i => i.id === document.getElementById('billAddItem').value);
+      const qty = Math.max(1, parseInt(document.getElementById('billAddQty').value, 10) || 1);
+      if (!item) return;
+      const locId = document.getElementById('billLocation').value;
+      const avail = Number(item.stock?.[locId]) || 0;
+      const existing = billCart.find(c => c.itemId === item.id);
+      const newQty = (existing ? existing.qty : 0) + qty;
+      if (newQty > avail) {
+        toast(`Only ${avail} ${item.unit} available at ${getLocName(locId)}`, 'error');
+        return;
+      }
+      if (existing) existing.qty = newQty;
+      else billCart.push({
+        itemId: item.id, name: item.name, hsn: item.hsn, unit: item.unit,
+        gst: Number(item.gst) || 0, qty,
+        rate: billMode === 'wholesale' ? Number(item.wholesale) : Number(item.retail)
+      });
+      document.getElementById('billAddQty').value = '1';
+      renderBilling();
+    });
+
+    document.getElementById('billCartTbody').addEventListener('input', (e) => {
+      if (e.target.dataset.cartRate !== undefined) {
+        const idx = Number(e.target.dataset.cartRate);
+        billCart[idx].rate = Math.max(0, Number(e.target.value) || 0);
+        renderBilling();
+      } else if (e.target.dataset.cartQty !== undefined) {
+        const idx = Number(e.target.dataset.cartQty);
+        billCart[idx].qty = Math.max(1, parseInt(e.target.value, 10) || 1);
+        renderBilling();
+      }
+    });
+    document.getElementById('billCartTbody').addEventListener('click', (e) => {
+      const rm = e.target.closest('[data-cart-rm]');
+      if (!rm) return;
+      billCart.splice(Number(rm.dataset.cartRm), 1);
+      renderBilling();
+    });
+    document.getElementById('billTaxType').addEventListener('change', renderBilling);
+    document.getElementById('billDiscount').addEventListener('input', renderBilling);
+    document.getElementById('btnClearCart').addEventListener('click', () => { billCart = []; renderBilling(); });
+
+    document.getElementById('btnCompleteBill').addEventListener('click', () => {
+      if (!billCart.length) { toast('Add at least one item to the bill', 'error'); return; }
+      const locId = document.getElementById('billLocation').value;
+      // Validate stock
+      for (const c of billCart) {
+        const it = state.items.find(i => i.id === c.itemId);
+        const avail = it ? (Number(it.stock?.[locId]) || 0) : 0;
+        if (c.qty > avail) { toast(`Insufficient stock for "${c.name}" at ${getLocName(locId)}`, 'error'); return; }
+      }
+      const totals = calcBillTotals();
+      const invNo = (billMode === 'wholesale' ? 'WS-' : 'RT-') + (state.nextInvSeq++);
+      const date = todayISO();
+      const customer = document.getElementById('billCustomer').value.trim() || (billMode === 'wholesale' ? 'Wholesale Party' : 'Walk-in Customer');
+      const partyMeta = document.getElementById('billPartyMeta').value.trim();
+      const taxType = document.getElementById('billTaxType').value;
+      const payment = document.getElementById('billPayment').value;
+
+      const bill = {
+        id: uid('bill'), invoiceNo: invNo, date, mode: billMode,
+        customer, partyMeta, locationId: locId, locationName: getLocName(locId),
+        taxType, payment, ...totals
+      };
+      // Deduct stock & log
+      billCart.forEach(c => {
+        const it = state.items.find(i => i.id === c.itemId);
+        if (it) {
+          it.stock[locId] = Math.max(0, (Number(it.stock[locId]) || 0) - c.qty);
+          state.ledger.unshift({
+            id: uid('lg'), date, type: 'out', itemId: it.id, itemName: it.name,
+            locName: getLocName(locId), qty: -c.qty, note: `${invNo} (${customer})`
+          });
+        }
+      });
+      state.bills.unshift(bill);
+      billCart = [];
+      document.getElementById('billCustomer').value = '';
+      document.getElementById('billPartyMeta').value = '';
+      document.getElementById('billDiscount').value = '0';
+      saveState();
+      renderAll();
+      toast(`Bill ${invNo} generated & stock deducted`, 'success');
+      showInvoiceModal(bill);
+    });
+
+    document.getElementById('billsHistoryTbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-view-inv]');
+      if (!btn) return;
+      const bill = state.bills.find(b => b.id === btn.dataset.viewInv);
+      if (bill) showInvoiceModal(bill);
+    });
+
+    document.getElementById('btnPrintInvoice').addEventListener('click', () => window.print());
+
+    // Ledger Filters
+    ['ledgerSearch', 'ledgerTypeFilter', 'ledgerLocFilter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderLedger);
+      document.getElementById(id).addEventListener('change', renderLedger);
+    });
+
+    // Settings
+    document.getElementById('businessForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.business = {
+        name: document.getElementById('bizName').value.trim(),
+        gstin: document.getElementById('bizGstin').value.trim(),
+        phone: document.getElementById('bizPhone').value.trim(),
+        address: document.getElementById('bizAddress').value.trim(),
+        state: document.getElementById('bizState').value.trim()
+      };
+      saveState();
+      toast('Business profile saved', 'success');
+    });
+
+    document.getElementById('btnAddCat').addEventListener('click', () => {
+      const val = document.getElementById('newCatInput').value.trim();
+      if (!val) return;
+      if (!state.categories.includes(val)) {
+        state.categories.push(val);
+        saveState();
+        renderSettings();
+        populateFilterSelects();
+        toast('Group added', 'success');
+      }
+      document.getElementById('newCatInput').value = '';
+    });
+
+    document.getElementById('catTagsList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-cat]');
+      if (!btn) return;
+      const c = btn.dataset.delCat;
+      state.categories = state.categories.filter(x => x !== c);
+      saveState();
+      renderSettings();
+      populateFilterSelects();
+    });
+
+    document.getElementById('btnBackupJson').addEventListener('click', () => {
+      downloadFile(JSON.stringify(state, null, 2), `vyaparstock_backup_${todayISO()}.json`, 'application/json');
+      toast('JSON backup downloaded', 'success');
+    });
+
+    document.getElementById('inputRestoreJson').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.items) || !Array.isArray(parsed.locations)) throw new Error('Invalid format');
+          state = parsed;
+          saveState();
+          renderAll();
+          toast('Backup restored successfully', 'success');
+        } catch (err) {
+          toast('Invalid JSON backup file', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnExportCsvSettings').addEventListener('click', exportInventoryCsv);
+    document.getElementById('btnExportXlsSettings').addEventListener('click', exportInventoryXls);
+    document.getElementById('inputImportCsv').addEventListener('change', (e) => {
+      handleImportFile(e.target.files?.[0]); e.target.value = '';
+    });
+
+    ['impColName', 'impColQty', 'impColGroup', 'impColNote', 'impSkipHeader'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderImportPreview);
+    });
+
+    document.getElementById('btnConfirmImport').addEventListener('click', () => {
+      const skip = document.getElementById('impSkipHeader').checked;
+      const cn = Number(document.getElementById('impColName').value);
+      const cq = Number(document.getElementById('impColQty').value);
+      const cg = Number(document.getElementById('impColGroup').value);
+      const cno = Number(document.getElementById('impColNote').value);
+      const targetLoc = document.getElementById('impTargetLoc').value;
+
+      const dataRows = skip ? pendingImportRows.slice(1) : pendingImportRows;
+      let imported = 0;
+      const today = todayISO();
+
+      dataRows.forEach((cols, idx) => {
+        const name = (cols[cn] || '').trim();
+        if (!name) return;
+        const qtyRaw = cq >= 0 ? String(cols[cq] || '0').replace(/[^0-9.-]/g, '') : '0';
+        const qty = Math.max(0, Math.round(Number(qtyRaw) || 0));
+        const group = (cg >= 0 && (cols[cg] || '').trim()) ? cols[cg].trim() : 'Other';
+        const note = cno >= 0 ? (cols[cno] || '').trim() : '';
+
+        if (!state.categories.includes(group)) state.categories.push(group);
+
+        const stock = {};
+        state.locations.forEach(l => {
+          stock[l.id] = (targetLoc === '__all__' || targetLoc === l.id) ? qty : 0;
+        });
+
+        const newId = uid('it');
+        state.items.push({
+          id: newId,
+          name,
+          group,
+          sku: 'IMP-' + (idx + 1) + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(),
+          hsn: '',
+          unit: 'pcs',
+          gst: 18,
+          mrp: 0,
+          retail: 0,
+          wholesale: 0,
+          cost: 0,
+          moq: 1,
+          minStock: 5,
+          note,
+          stock
+        });
+        if (qty > 0) {
+          const locLabel = targetLoc === '__all__' ? 'All Locations' : getLocName(targetLoc);
+          state.ledger.unshift({
+            id: uid('lg'), date: today, type: 'in', itemId: newId, itemName: name,
+            locName: locLabel, qty: targetLoc === '__all__' ? qty * state.locations.length : qty,
+            note: `Imported (${pendingImportFormat})`
+          });
+        }
+        imported++;
+      });
+
+      pendingImportRows = [];
+      saveState();
+      closeModal('importModal');
+      renderAll();
+      toast(`Imported ${imported} items successfully`, 'success');
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      askConfirm('Erase All Local Data', 'All items, bills, transfers, and ledger entries will be permanently cleared from this browser.', () => {
+        state = {
+          business: state.business,
+          categories: ['Cooker', 'Mixer', 'Iron', 'Fan', 'Gas Stove', 'Other'],
+          locations: [{ id: 'loc_main', name: 'Main Shop', type: 'Retail Showroom', address: '', phone: '' }],
+          items: [],
+          transfers: [],
+          bills: [],
+          ledger: [],
+          nextInvSeq: 1001
+        };
+        billCart = [];
+        saveState();
+        renderAll();
+        toast('All local data cleared');
+      });
+    });
+  }
+
+  // Boot
+  state = loadState();
+  saveState();
+  initEvents();
+  renderAll();
+})();
+</script>
+</body>
+</html>
